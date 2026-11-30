@@ -24,6 +24,18 @@ jobs:
         with:
           gradle-version: '8.5'
 
+      - name: Ensure Persistent Keystore
+        run: |
+          if [ ! -f keystore/debug.keystore ]; then
+            mkdir -p keystore
+            keytool -genkeypair -v -keystore keystore/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=App,C=US"
+            git config user.name "APK Builder"
+            git config user.email "builder@users.noreply.github.com"
+            git add keystore/debug.keystore
+            git commit -m "Add persistent signing keystore"
+            git push
+          fi
+
       - name: Generate Android Project
         run: |
           python3 - << 'EOF'
@@ -34,6 +46,8 @@ jobs:
 
           pkg = cfg['packageId']
           app_name = cfg['appName']
+          ver_code = int(cfg.get('versionCode', 1))
+          ver_name = str(cfg.get('versionName', '1.0'))
           orient = cfg['orientation']
           full_screen = cfg['fullScreen']
           allow_net = cfg['allowInternet']
@@ -49,14 +63,16 @@ jobs:
           assets_dir = os.path.join(main_dir, 'assets')
           values_dir = os.path.join(main_dir, 'res', 'values')
           mipmap_dir = os.path.join(main_dir, 'res', 'mipmap-xxxhdpi')
+          ks_dir = os.path.join(root, 'keystore')
 
-          for d in (java_dir, assets_dir, values_dir, mipmap_dir):
+          for d in (java_dir, assets_dir, values_dir, mipmap_dir, ks_dir):
               os.makedirs(d, exist_ok=True)
 
           with zipfile.ZipFile('payload/site.zip', 'r') as zf:
               zf.extractall(assets_dir)
 
           shutil.copy2('payload/icon.png', os.path.join(mipmap_dir, 'ic_launcher.png'))
+          shutil.copy2('keystore/debug.keystore', os.path.join(ks_dir, 'debug.keystore'))
 
           sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
           if sdk:
@@ -80,8 +96,9 @@ jobs:
               f'android {{\n'
               f'    namespace "{pkg}"\n'
               f'    compileSdk 34\n'
-              f'    defaultConfig {{ applicationId "{pkg}"; minSdk 21; targetSdk 34; versionCode 1; versionName "1.0" }}\n'
-              f'    buildTypes {{ release {{ minifyEnabled false }} }}\n'
+              f'    signingConfigs {{ debug {{ storeFile file("../keystore/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }} }}\n'
+              f'    defaultConfig {{ applicationId "{pkg}"; minSdk 21; targetSdk 34; versionCode {ver_code}; versionName "{ver_name}" }}\n'
+              f'    buildTypes {{ debug {{ signingConfig signingConfigs.debug }}; release {{ minifyEnabled false }} }}\n'
               f'    compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}\n'
               f'}}\n'
           )
@@ -143,5 +160,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp android_proj/app/build/outputs/apk/debug/app-debug.apk MyApp.apk
-          gh release create "build-${{ github.run_number }}" MyApp.apk --title "APK #${{ github.run_number }}" --notes "Built automatically"
+          APK_NAME=$(python3 -c "import json; print(json.load(open('payload/config.json')).get('apkFileName','MyApp.apk'))")
+          cp android_proj/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          gh release create "build-${{ github.run_number }}" "$APK_NAME" --title "APK #${{ github.run_number }}" --notes "Built automatically"
