@@ -12,38 +12,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Gradle 8.5
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
-
       - name: Ensure Persistent Keystore
         run: |
           if [ ! -f keystore/debug.keystore ]; then
             mkdir -p keystore
-            keytool -genkeypair -v -keystore keystore/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=App,C=US"
-            git config user.name "APK Builder"
-            git config user.email "builder@users.noreply.github.com"
+            keytool -genkeypair -v -keystore keystore/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=APKMaster,O=App,C=US"
+            git config user.name "APK Master"
+            git config user.email "master@users.noreply.github.com"
             git add keystore/debug.keystore
             git commit -m "Add persistent signing keystore"
             git push
           fi
-
       - name: Generate Android Project
         run: |
           python3 - << 'EOF'
           import json, os, shutil, zipfile, xml.sax.saxutils as x
-
           with open('payload/config.json', 'r', encoding='utf-8') as f:
               cfg = json.load(f)
-
           pkg = cfg['packageId']
           app_name = cfg['appName']
           ver_code = int(cfg.get('versionCode', 1))
@@ -52,11 +44,8 @@ jobs:
           full_screen = cfg['fullScreen']
           allow_net = cfg['allowInternet']
           entry_html = cfg.get('entryHtml', 'index.html')
-
           root = 'android_proj'
-          if os.path.exists(root):
-              shutil.rmtree(root)
-
+          if os.path.exists(root): shutil.rmtree(root)
           pkg_path = os.path.join(*pkg.split('.'))
           main_dir = os.path.join(root, 'app', 'src', 'main')
           java_dir = os.path.join(main_dir, 'java', pkg_path)
@@ -64,98 +53,26 @@ jobs:
           values_dir = os.path.join(main_dir, 'res', 'values')
           mipmap_dir = os.path.join(main_dir, 'res', 'mipmap-xxxhdpi')
           ks_dir = os.path.join(root, 'keystore')
-
-          for d in (java_dir, assets_dir, values_dir, mipmap_dir, ks_dir):
-              os.makedirs(d, exist_ok=True)
-
-          with zipfile.ZipFile('payload/site.zip', 'r') as zf:
-              zf.extractall(assets_dir)
-
+          for d in (java_dir, assets_dir, values_dir, mipmap_dir, ks_dir): os.makedirs(d, exist_ok=True)
+          with zipfile.ZipFile('payload/site.zip', 'r') as zf: zf.extractall(assets_dir)
           shutil.copy2('payload/icon.png', os.path.join(mipmap_dir, 'ic_launcher.png'))
           shutil.copy2('keystore/debug.keystore', os.path.join(ks_dir, 'debug.keystore'))
-
           sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
-          if sdk:
-              open(os.path.join(root, 'local.properties'), 'w').write('sdk.dir=' + sdk + '\n')
-
-          open(os.path.join(root, 'gradle.properties'), 'w').write(
-              'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n'
-              'android.useAndroidX=false\n'
-              'android.nonTransitiveRClass=true\n'
-          )
-          open(os.path.join(root, 'settings.gradle'), 'w').write(
-              'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\n'
-              'dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\n'
-              'rootProject.name = "CloudHtmlApp"\ninclude ":app"\n'
-          )
-          open(os.path.join(root, 'build.gradle'), 'w').write(
-              'plugins { id "com.android.application" version "8.2.2" apply false }\n'
-          )
-          open(os.path.join(root, 'app', 'build.gradle'), 'w').write(
-              f'plugins {{ id "com.android.application" }}\n'
-              f'android {{\n'
-              f'    namespace "{pkg}"\n'
-              f'    compileSdk 34\n'
-              f'    signingConfigs {{ debug {{ storeFile file("../keystore/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }} }}\n'
-              f'    defaultConfig {{ applicationId "{pkg}"; minSdk 21; targetSdk 34; versionCode {ver_code}; versionName "{ver_name}" }}\n'
-              f'    buildTypes {{ debug {{ signingConfig signingConfigs.debug }}; release {{ minifyEnabled false }} }}\n'
-              f'    compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}\n'
-              f'}}\n'
-          )
-
+          if sdk: open(os.path.join(root, 'local.properties'), 'w').write('sdk.dir=' + sdk + '\n')
+          open(os.path.join(root, 'gradle.properties'), 'w').write('org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=false\nandroid.nonTransitiveRClass=true\n')
+          open(os.path.join(root, 'settings.gradle'), 'w').write('pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "MasterApp"\ninclude ":app"\n')
+          open(os.path.join(root, 'build.gradle'), 'w').write('plugins { id "com.android.application" version "8.2.2" apply false }\n')
+          open(os.path.join(root, 'app', 'build.gradle'), 'w').write(f'plugins {{ id "com.android.application" }}\nandroid {{\n    namespace "{pkg}"\n    compileSdk 34\n    signingConfigs {{ debug {{ storeFile file("../keystore/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }} }}\n    defaultConfig {{ applicationId "{pkg}"; minSdk 21; targetSdk 34; versionCode {ver_code}; versionName "{ver_name}" }}\n    buildTypes {{ debug {{ signingConfig signingConfigs.debug }}; release {{ minifyEnabled false }} }}\n    compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}\n}}\n')
           safe_name = x.escape(app_name).replace("'", "\\'")
-          open(os.path.join(values_dir, 'strings.xml'), 'w', encoding='utf-8').write(
-              f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">{safe_name}</string></resources>\n'
-          )
-
+          open(os.path.join(values_dir, 'strings.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">{safe_name}</string></resources>\n')
           net_perm = '<uses-permission android:name="android.permission.INTERNET" />' if allow_net else ''
           theme = '@android:style/Theme.Material.Light.NoActionBar.Fullscreen' if full_screen else '@android:style/Theme.Material.Light.NoActionBar'
-
-          open(os.path.join(main_dir, 'AndroidManifest.xml'), 'w', encoding='utf-8').write(
-              f'<?xml version="1.0" encoding="utf-8"?>\n'
-              f'<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
-              f'    {net_perm}\n'
-              f'    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:usesCleartextTraffic="true" android:theme="{theme}">\n'
-              f'        <activity android:name=".MainActivity" android:screenOrientation="{orient}" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">\n'
-              f'            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>\n'
-              f'        </activity>\n'
-              f'    </application>\n'
-              f'</manifest>\n'
-          )
-
-          open(os.path.join(java_dir, 'MainActivity.java'), 'w', encoding='utf-8').write(
-              f'package {pkg};\n'
-              'import android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.os.Bundle;\n'
-              'import android.view.KeyEvent;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\n'
-              'public class MainActivity extends Activity {\n'
-              '    private WebView w;\n'
-              '    @Override protected void onCreate(Bundle b) {\n'
-              '        super.onCreate(b); w = new WebView(this); setContentView(w);\n'
-              '        WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);\n'
-              '        s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(true); s.setAllowUniversalAccessFromFileURLs(true);\n'
-              '        s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);\n'
-              '        w.setWebViewClient(new WebViewClient() {\n'
-              '            @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {\n'
-              '                if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("file://")) return false;\n'
-              '                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}\n'
-              '                return true;\n'
-              '            }\n'
-              '        });\n'
-              '        w.setWebChromeClient(new WebChromeClient());\n'
-              f'        w.loadUrl("file:///android_asset/{entry_html}");\n'
-              '    }\n'
-              '    @Override public boolean onKeyDown(int k, KeyEvent e) {\n'
-              '        if (k == KeyEvent.KEYCODE_BACK && w.canGoBack()) { w.goBack(); return true; }\n'
-              '        return super.onKeyDown(k, e);\n'
-              '    }\n'
-              '}\n'
-          )
+          open(os.path.join(main_dir, 'AndroidManifest.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    {net_perm}\n    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:usesCleartextTraffic="true" android:theme="{theme}">\n        <activity android:name=".MainActivity" android:screenOrientation="{orient}" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">\n            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>\n        </activity>\n    </application>\n</manifest>\n')
+          open(os.path.join(java_dir, 'MainActivity.java'), 'w', encoding='utf-8').write(f'package {pkg};\nimport android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.os.Bundle;\nimport android.view.KeyEvent;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\npublic class MainActivity extends Activity {{\n    private WebView w;\n    @Override protected void onCreate(Bundle b) {{\n        super.onCreate(b); w = new WebView(this); setContentView(w);\n        WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);\n        s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(true); s.setAllowUniversalAccessFromFileURLs(true);\n        s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);\n        w.setWebViewClient(new WebViewClient() {{\n            @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {{\n                if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("file://")) return false;\n                try {{ startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }} catch (Exception ignored) {{}}\n                return true;\n            }}\n        }});\n        w.setWebChromeClient(new WebChromeClient());\n        w.loadUrl("file:///android_asset/{entry_html}");\n    }}\n    @Override public boolean onKeyDown(int k, KeyEvent e) {{\n        if (k == KeyEvent.KEYCODE_BACK && w.canGoBack()) {{ w.goBack(); return true; }}\n        return super.onKeyDown(k, e);\n    }}\n}}\n')
           EOF
-
       - name: Build APK with Gradle
         working-directory: android_proj
         run: gradle assembleDebug --no-daemon
-
       - name: Publish APK Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
