@@ -12,33 +12,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Gradle 8.5
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
+
       - name: Ensure Persistent Keystore
         run: |
           if [ ! -f keystore/debug.keystore ]; then
             mkdir -p keystore
-            keytool -genkeypair -v -keystore keystore/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=APKStudio,O=App,C=US"
-            git config user.name "APK Studio"
-            git config user.email "studio@users.noreply.github.com"
+            keytool -genkeypair -v -keystore keystore/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=HTML2APK,O=App,C=US"
+            git config user.name "APK Builder"
+            git config user.email "builder@users.noreply.github.com"
             git add keystore/debug.keystore
             git commit -m "Add persistent signing keystore"
             git push
           fi
+
       - name: Generate Android Project
         run: |
           python3 - << 'EOF'
           import json, os, shutil, zipfile, xml.sax.saxutils as x
+
           with open('payload/config.json', 'r', encoding='utf-8') as f:
               cfg = json.load(f)
+
           pkg = cfg['packageId']
           app_name = cfg['appName']
-          ver_code = str(int(cfg.get('versionCode', 1)))
+          ver_code = int(cfg.get('versionCode', 1))
           ver_name = str(cfg.get('versionName', '1.0'))
           orient = cfg['orientation']
           full_screen = cfg['fullScreen']
@@ -46,7 +54,9 @@ jobs:
           entry_html = cfg.get('entryHtml', 'index.html')
 
           root = 'android_proj'
-          if os.path.exists(root): shutil.rmtree(root)
+          if os.path.exists(root):
+              shutil.rmtree(root)
+
           pkg_path = os.path.join(*pkg.split('.'))
           main_dir = os.path.join(root, 'app', 'src', 'main')
           java_dir = os.path.join(main_dir, 'java', pkg_path)
@@ -54,212 +64,102 @@ jobs:
           values_dir = os.path.join(main_dir, 'res', 'values')
           mipmap_dir = os.path.join(main_dir, 'res', 'mipmap-xxxhdpi')
           ks_dir = os.path.join(root, 'keystore')
-          for d in (java_dir, assets_dir, values_dir, mipmap_dir, ks_dir): os.makedirs(d, exist_ok=True)
 
-          with zipfile.ZipFile('payload/site.zip', 'r') as zf: zf.extractall(assets_dir)
+          for d in (java_dir, assets_dir, values_dir, mipmap_dir, ks_dir):
+              os.makedirs(d, exist_ok=True)
+
+          with zipfile.ZipFile('payload/site.zip', 'r') as zf:
+              zf.extractall(assets_dir)
+
           shutil.copy2('payload/icon.png', os.path.join(mipmap_dir, 'ic_launcher.png'))
           shutil.copy2('keystore/debug.keystore', os.path.join(ks_dir, 'debug.keystore'))
 
           sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
-          if sdk: open(os.path.join(root, 'local.properties'), 'w').write('sdk.dir=' + sdk + '\n')
+          if sdk:
+              open(os.path.join(root, 'local.properties'), 'w').write('sdk.dir=' + sdk + '\n')
 
-          open(os.path.join(root, 'gradle.properties'), 'w').write('org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=false\nandroid.nonTransitiveRClass=true\n')
-          open(os.path.join(root, 'settings.gradle'), 'w').write('pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "StudioApp"\ninclude ":app"\n')
-          open(os.path.join(root, 'build.gradle'), 'w').write('plugins { id "com.android.application" version "8.2.2" apply false }\n')
-
-          app_gradle = '''plugins { id "com.android.application" }
-android {
-    namespace "__PKG__"
-    compileSdk 34
-    signingConfigs { debug { storeFile file("../keystore/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } }
-    defaultConfig { applicationId "__PKG__"; minSdk 21; targetSdk 34; versionCode __VCODE__; versionName "__VNAME__" }
-    buildTypes { debug { signingConfig signingConfigs.debug }; release { minifyEnabled false } }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-}
-'''.replace('__PKG__', pkg).replace('__VCODE__', ver_code).replace('__VNAME__', ver_name)
-          open(os.path.join(root, 'app', 'build.gradle'), 'w').write(app_gradle)
+          open(os.path.join(root, 'gradle.properties'), 'w').write(
+              'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n'
+              'android.useAndroidX=false\n'
+              'android.nonTransitiveRClass=true\n'
+          )
+          open(os.path.join(root, 'settings.gradle'), 'w').write(
+              'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\n'
+              'dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\n'
+              'rootProject.name = "CloudHtmlApp"\ninclude ":app"\n'
+          )
+          open(os.path.join(root, 'build.gradle'), 'w').write(
+              'plugins { id "com.android.application" version "8.2.2" apply false }\n'
+          )
+          open(os.path.join(root, 'app', 'build.gradle'), 'w').write(
+              f'plugins {{ id "com.android.application" }}\n'
+              f'android {{\n'
+              f'    namespace "{pkg}"\n'
+              f'    compileSdk 34\n'
+              f'    signingConfigs {{ debug {{ storeFile file("../keystore/debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }} }}\n'
+              f'    defaultConfig {{ applicationId "{pkg}"; minSdk 21; targetSdk 34; versionCode {ver_code}; versionName "{ver_name}" }}\n'
+              f'    buildTypes {{ debug {{ signingConfig signingConfigs.debug }}; release {{ minifyEnabled false }} }}\n'
+              f'    compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}\n'
+              f'}}\n'
+          )
 
           safe_name = x.escape(app_name).replace("'", "\\'")
-          open(os.path.join(values_dir, 'strings.xml'), 'w', encoding='utf-8').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">' + safe_name + '</string></resources>\n')
+          open(os.path.join(values_dir, 'strings.xml'), 'w', encoding='utf-8').write(
+              f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">{safe_name}</string></resources>\n'
+          )
 
           net_perm = '<uses-permission android:name="android.permission.INTERNET" />' if allow_net else ''
           theme = '@android:style/Theme.Material.Light.NoActionBar.Fullscreen' if full_screen else '@android:style/Theme.Material.Light.NoActionBar'
-          manifest = '''<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    __NET__
-    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:usesCleartextTraffic="true" android:theme="__THEME__">
-        <activity android:name=".MainActivity" android:screenOrientation="__ORIENT__" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">
-            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
-        </activity>
-    </application>
-</manifest>
-'''.replace('__NET__', net_perm).replace('__THEME__', theme).replace('__ORIENT__', orient)
-          open(os.path.join(main_dir, 'AndroidManifest.xml'), 'w', encoding='utf-8').write(manifest)
 
-          java_code = '''package __PKG__;
-import android.app.Activity;
-import android.app.DownloadManager;
-import android.content.ContentValues;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.util.Base64;
-import android.view.KeyEvent;
-import android.webkit.DownloadListener;
-import android.webkit.JavascriptInterface;
-import android.webkit.URLUtil;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Toast;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
+          open(os.path.join(main_dir, 'AndroidManifest.xml'), 'w', encoding='utf-8').write(
+              f'<?xml version="1.0" encoding="utf-8"?>\n'
+              f'<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              f'    {net_perm}\n'
+              f'    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:usesCleartextTraffic="true" android:theme="{theme}">\n'
+              f'        <activity android:name=".MainActivity" android:screenOrientation="{orient}" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true">\n'
+              f'            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>\n'
+              f'        </activity>\n'
+              f'    </application>\n'
+              f'</manifest>\n'
+          )
 
-public class MainActivity extends Activity {
-    private WebView w;
-
-    @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        w = new WebView(this);
-        setContentView(w);
-        WebSettings s = w.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setAllowFileAccessFromFileURLs(true);
-        s.setAllowUniversalAccessFromFileURLs(true);
-        s.setUseWideViewPort(true);
-        s.setLoadWithOverviewMode(true);
-
-        w.addJavascriptInterface(new Object() {
-            @JavascriptInterface
-            public void saveFile(String dataUrl, String fileName) {
-                saveDataUrl(dataUrl, fileName);
-            }
-        }, "AndroidDL");
-
-        w.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("file://")) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}
-                return true;
-            }
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                view.evaluateJavascript(
-                    "(function(){if(window._dlHooked)return;window._dlHooked=true;" +
-                    "document.addEventListener('click',function(e){" +
-                    "var a=e.target.closest('a');" +
-                    "if(!a||!a.href)return;" +
-                    "if(a.href.indexOf('blob:')===0){" +
-                    "e.preventDefault();" +
-                    "var fn=a.getAttribute('download')||('file_'+Date.now());" +
-                    "fetch(a.href).then(function(r){return r.blob();}).then(function(bl){" +
-                    "var fr=new FileReader();fr.onloadend=function(){AndroidDL.saveFile(fr.result,fn);};fr.readAsDataURL(bl);" +
-                    "});}" +
-                    "},true);})();", null);
-            }
-        });
-
-        w.setDownloadListener(new DownloadListener() {
-            @Override
-            public void onDownloadStart(String url, String ua, String cd, String mime, long len) {
-                if (url.startsWith("data:")) {
-                    saveDataUrl(url, URLUtil.guessFileName(url, cd, mime));
-                    return;
-                }
-                if (url.startsWith("blob:")) {
-                    w.evaluateJavascript("(function(){fetch('" + url + "').then(function(r){return r.blob();}).then(function(bl){var fr=new FileReader();fr.onloadend=function(){AndroidDL.saveFile(fr.result,'download');};fr.readAsDataURL(bl);});})()", null);
-                    return;
-                }
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception e) {
-                    try {
-                        DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
-                        req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                        req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, cd, mime));
-                        ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(req);
-                        Toast.makeText(MainActivity.this, "جاري التنزيل...", Toast.LENGTH_SHORT).show();
-                    } catch (Exception ignored) {}
-                }
-            }
-        });
-
-        w.setWebChromeClient(new WebChromeClient());
-        w.loadUrl("file:///android_asset/__ENTRY__");
-    }
-
-    private void saveDataUrl(String dataUrl, String fileName) {
-        try {
-            int comma = dataUrl.indexOf(',');
-            if (comma < 0) return;
-            String header = dataUrl.substring(0, comma);
-            String b64 = dataUrl.substring(comma + 1);
-            String mime = "application/octet-stream";
-            if (header.startsWith("data:") && header.contains(";")) mime = header.substring(5, header.indexOf(';'));
-            byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-            if (fileName == null || fileName.trim().isEmpty()) fileName = "file_" + System.currentTimeMillis();
-
-            if (Build.VERSION.SDK_INT >= 29) {
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-                cv.put(MediaStore.Downloads.MIME_TYPE, mime);
-                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                if (uri != null) {
-                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
-                        if (os != null) os.write(bytes);
-                    }
-                }
-            } else {
-                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                if (!dir.exists()) dir.mkdirs();
-                File out = new File(dir, fileName);
-                try (FileOutputStream fos = new FileOutputStream(out)) {
-                    fos.write(bytes);
-                }
-            }
-            final String savedName = fileName;
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "تم الحفظ في التنزيلات: " + savedName, Toast.LENGTH_LONG).show());
-        } catch (Exception e) {
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذر الحفظ", Toast.LENGTH_SHORT).show());
-        }
-    }
-
-    @Override
-    public boolean onKeyDown(int k, KeyEvent e) {
-        if (k == KeyEvent.KEYCODE_BACK && w.canGoBack()) { w.goBack(); return true; }
-        return super.onKeyDown(k, e);
-    }
-}
-'''.replace('__PKG__', pkg).replace('__ENTRY__', entry_html)
-          open(os.path.join(java_dir, 'MainActivity.java'), 'w', encoding='utf-8').write(java_code)
+          open(os.path.join(java_dir, 'MainActivity.java'), 'w', encoding='utf-8').write(
+              f'package {pkg};\n'
+              'import android.app.Activity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.os.Bundle;\n'
+              'import android.view.KeyEvent;\nimport android.webkit.WebChromeClient;\nimport android.webkit.WebSettings;\nimport android.webkit.WebView;\nimport android.webkit.WebViewClient;\n'
+              'public class MainActivity extends Activity {\n'
+              '    private WebView w;\n'
+              '    @Override protected void onCreate(Bundle b) {\n'
+              '        super.onCreate(b); w = new WebView(this); setContentView(w);\n'
+              '        WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);\n'
+              '        s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(true); s.setAllowUniversalAccessFromFileURLs(true);\n'
+              '        s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true);\n'
+              '        w.setWebViewClient(new WebViewClient() {\n'
+              '            @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {\n'
+              '                if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("file://")) return false;\n'
+              '                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}\n'
+              '                return true;\n'
+              '            }\n'
+              '        });\n'
+              '        w.setWebChromeClient(new WebChromeClient());\n'
+              f'        w.loadUrl("file:///android_asset/{entry_html}");\n'
+              '    }\n'
+              '    @Override public boolean onKeyDown(int k, KeyEvent e) {\n'
+              '        if (k == KeyEvent.KEYCODE_BACK && w.canGoBack()) { w.goBack(); return true; }\n'
+              '        return super.onKeyDown(k, e);\n'
+              '    }\n'
+              '}\n'
+          )
           EOF
+
       - name: Build APK with Gradle
         working-directory: android_proj
         run: gradle assembleDebug --no-daemon
+
       - name: Publish APK Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 - << 'EOF'
-          import json
-          c = json.load(open('payload/config.json', 'r', encoding='utf-8'))
-          open('apk_name.txt', 'w').write(c.get('apkFileName', 'MyApp.apk'))
-          open('app_title.txt', 'w', encoding='utf-8').write(c.get('appName', 'MyApp') + ' v' + str(c.get('versionName', '1.0')))
-          open('release_notes.md', 'w', encoding='utf-8').write('<!-- META:' + json.dumps(c, ensure_ascii=False) + ' -->\nBuilt with APK Studio Pro')
-          EOF
-          APK_NAME=$(cat apk_name.txt)
-          APP_TITLE=$(cat app_title.txt)
+          APK_NAME=$(python3 -c "import json; print(json.load(open('payload/config.json')).get('apkFileName','MyApp.apk'))")
           cp android_proj/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
-          gh release create "build-${{ github.run_number }}" "$APK_NAME" --title "$APP_TITLE" --notes-file release_notes.md
+          gh release create "build-${{ github.run_number }}" "$APK_NAME" --title "APK #${{ github.run_number }}" --notes "Built automatically"
