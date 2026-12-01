@@ -150,6 +150,7 @@ jobs:
                   s.setAllowUniversalAccessFromFileURLs(true);
                   s.setUseWideViewPort(true);
                   s.setLoadWithOverviewMode(true);
+                  s.setSupportMultipleWindows(false);
 
                   w.addJavascriptInterface(new Object() {
                       @JavascriptInterface
