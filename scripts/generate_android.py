@@ -1,4 +1,4 @@
-import json, os, shutil, zipfile, xml.sax.saxutils as x
+import json, os, shutil, urllib.request, zipfile, xml.sax.saxutils as x
 
 with open('payload/config.json', 'r', encoding='utf-8') as f:
     cfg = json.load(f)
@@ -35,6 +35,33 @@ with zipfile.ZipFile('payload/site.zip', 'r') as zf:
 shutil.copy2('payload/icon.png', os.path.join(mipmap_dir, 'ic_launcher.png'))
 shutil.copy2('keystore/debug.keystore', os.path.join(ks_dir, 'debug.keystore'))
 
+if enable_tflite:
+    def ensure_tflite_model(filename, urls):
+        dest = os.path.join(assets_dir, filename)
+        if os.path.exists(dest) and os.path.getsize(dest) > 50000:
+            return
+        for u in urls:
+            try:
+                req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'})
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    data = resp.read()
+                if len(data) > 50000 and data[:4] != b'<htm' and data[:5] != b'<!DOC':
+                    with open(dest, 'wb') as out_f:
+                        out_f.write(data)
+                    return
+            except Exception:
+                pass
+
+    ensure_tflite_model('yamnet.tflite', [
+        'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/latest/yamnet.tflite',
+        'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite'
+    ])
+    ensure_tflite_model('nsfw.tflite', [
+        'https://github.com/mwshubham/JetpackCompose/raw/main/nsfw.tflite',
+        'https://github.com/mwshubham/JetpackCompose/raw/master/nsfw.tflite',
+        'https://github.com/devzwy/open_nsfw_android/raw/master/data/nsfw.tflite'
+    ])
+
 sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
 if sdk:
     with open(os.path.join(root, 'local.properties'), 'w', encoding='utf-8') as f:
@@ -54,7 +81,7 @@ ndk_block = 'ndk { abiFilters "arm64-v8a", "armeabi-v7a" }' if enable_media else
 pack_block = 'packaging { jniLibs { useLegacyPackaging = true } }' if enable_media else ''
 res_block = 'androidResources { noCompress += "tflite" }' if enable_tflite else ''
 media_deps = 'implementation "io.github.junkfood02.youtubedl-android:library:0.18.1"\n    implementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1"' if enable_media else ''
-tflite_deps = 'implementation "org.tensorflow:tensorflow-lite-task-vision:0.4.4"\n    implementation "org.tensorflow:tensorflow-lite-task-audio:0.4.4"' if enable_tflite else ''
+tflite_deps = 'implementation "org.tensorflow:tensorflow-lite:2.14.0"\n    implementation "org.tensorflow:tensorflow-lite-task-vision:0.4.4"\n    implementation "org.tensorflow:tensorflow-lite-task-audio:0.4.4"' if enable_tflite else ''
 
 app_gradle = '''plugins {
     id "com.android.application"
@@ -193,6 +220,22 @@ object MediaHelper {
         }
     }
 
+    private fun scanSavedUri(ctx: Context, uri: Uri, mime: String) {
+        try {
+            ctx.contentResolver.query(uri, arrayOf("_data"), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex("_data")
+                    if (idx >= 0) {
+                        val path = c.getString(idx)
+                        if (!path.isNullOrBlank()) {
+                            MediaScannerConnection.scanFile(ctx, arrayOf(path), arrayOf(mime), null)
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun saveBytesToPublicStorage(ctx: Context, bytes: ByteArray, fileName: String, mime: String): Uri? {
         val safeName = fileName.ifBlank { "file_" + System.currentTimeMillis() }
         val resolvedMime = guessMime(safeName, mime)
@@ -200,26 +243,16 @@ object MediaHelper {
             val cv = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
                 put(MediaStore.MediaColumns.MIME_TYPE, resolvedMime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
-                when {
-                    resolvedMime.startsWith("video/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES)
-                    resolvedMime.startsWith("audio/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC)
-                    resolvedMime.startsWith("image/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-                    else -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                }
             }
-            val collection = when {
-                resolvedMime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                resolvedMime.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                resolvedMime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            }
-            val uri = ctx.contentResolver.insert(collection, cv)
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
             if (uri != null) {
                 ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
                 cv.clear()
                 cv.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 ctx.contentResolver.update(uri, cv, null, null)
+                scanSavedUri(ctx, uri, resolvedMime)
             }
             uri
         } else {
@@ -239,21 +272,10 @@ object MediaHelper {
             val cv = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
                 put(MediaStore.MediaColumns.MIME_TYPE, resolvedMime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
-                when {
-                    resolvedMime.startsWith("video/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES)
-                    resolvedMime.startsWith("audio/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC)
-                    resolvedMime.startsWith("image/") -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-                    else -> put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                }
             }
-            val collection = when {
-                resolvedMime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                resolvedMime.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                resolvedMime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            }
-            val uri = ctx.contentResolver.insert(collection, cv)
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
             if (uri != null) {
                 ctx.contentResolver.openOutputStream(uri)?.use { os ->
                     FileInputStream(srcFile).use { it.copyTo(os) }
@@ -261,6 +283,7 @@ object MediaHelper {
                 cv.clear()
                 cv.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 ctx.contentResolver.update(uri, cv, null, null)
+                scanSavedUri(ctx, uri, resolvedMime)
             }
             uri
         } else {
@@ -326,6 +349,8 @@ import org.json.JSONObject
 import java.io.File
 
 object MediaEngine {
+    const val DEFAULT_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
     @Volatile
     private var initialized = false
 
@@ -338,10 +363,52 @@ object MediaEngine {
         }
     }
 
-    fun extractInfoJson(ctx: Context, url: String): String {
+    fun updateEngine(ctx: Context, channelName: String = "NIGHTLY"): String {
         ensureInit(ctx)
-        val info = YoutubeDL.getInstance().getInfo(url)
+        val ch = if (channelName.uppercase() == "STABLE") YoutubeDL.UpdateChannel.STABLE else YoutubeDL.UpdateChannel.NIGHTLY
+        val status = YoutubeDL.getInstance().updateYoutubeDL(ctx.applicationContext, ch)
+        return JSONObject().put("ok", true).put("status", status?.name ?: "DONE").toString()
+    }
+
+    fun classifyError(rawMsg: String?): String {
+        val raw = (rawMsg ?: "Unknown error").trim()
+        val low = raw.lowercase()
+        val code = when {
+            low.contains("login") || low.contains("cookies") || low.contains("sign in") -> "LOGIN_REQUIRED"
+            low.contains("rate-limit") || low.contains("429") || low.contains("too many requests") -> "RATE_LIMIT"
+            low.contains("private") -> "PRIVATE_VIDEO"
+            low.contains("404") || low.contains("not found") || low.contains("unavailable") -> "NOT_FOUND"
+            low.contains("geo") || low.contains("country") -> "GEO_BLOCKED"
+            low.contains("network") || low.contains("timed out") || low.contains("unable to resolve") -> "NETWORK_ERROR"
+            else -> "EXTRACTION_ERROR"
+        }
+        val cleanLine = raw.lines()
+            .filter { it.isNotBlank() && !it.trim().startsWith("WARNING:") }
+            .firstOrNull { it.contains("ERROR:") }
+            ?: raw.lines().lastOrNull { it.isNotBlank() && !it.trim().startsWith("WARNING:") }
+            ?: raw
+        val shortMsg = cleanLine.replace("ERROR:", "").trim().take(240)
+        return JSONObject().put("ok", false).put("code", code).put("error", shortMsg).toString()
+    }
+
+    private fun applyCommonOptions(ctx: Context, req: YoutubeDLRequest, cookies: String?, userAgent: String?) {
+        req.addOption("--no-warnings")
+        req.addOption("--no-playlist")
+        req.addOption("--user-agent", userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_UA)
+        if (!cookies.isNullOrBlank()) {
+            val cookieFile = File(ctx.cacheDir, "ytdl_cookies.txt")
+            cookieFile.writeText(cookies)
+            req.addOption("--cookies", cookieFile.absolutePath)
+        }
+    }
+
+    fun extractInfoJson(ctx: Context, url: String, cookies: String? = null, userAgent: String? = null): String {
+        ensureInit(ctx)
+        val req = YoutubeDLRequest(url)
+        applyCommonOptions(ctx, req, cookies, userAgent)
+        val info = YoutubeDL.getInstance().getInfo(req)
         val root = JSONObject()
+        root.put("ok", true)
         root.put("title", info.title ?: "")
         root.put("duration", info.duration)
         root.put("thumbnail", info.thumbnail ?: "")
@@ -363,12 +430,15 @@ object MediaEngine {
         url: String,
         format: String,
         processId: String,
+        cookies: String? = null,
+        userAgent: String? = null,
         onProgress: (Float, Long, String) -> Unit
     ): File? {
         ensureInit(ctx)
         val workDir = File(ctx.cacheDir, "ytdl_" + processId)
         if (!workDir.exists()) workDir.mkdirs()
         val request = YoutubeDLRequest(url)
+        applyCommonOptions(ctx, request, cookies, userAgent)
         request.addOption("-o", workDir.absolutePath + "/%(title).80s.%(ext)s")
         request.addOption("--no-mtime")
         if (format.isNotBlank()) request.addOption("-f", format)
@@ -397,14 +467,27 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import org.json.JSONArray
 import org.json.JSONObject
-import org.tensorflow.lite.support.image.TensorImage
+import org.tensorflow.lite.DataType
+import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.task.audio.classifier.AudioClassifier
+import org.tensorflow.lite.support.image.TensorImage
 import org.tensorflow.lite.task.vision.classifier.ImageClassifier
+import java.io.FileInputStream
+import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.MappedByteBuffer
+import java.nio.channels.FileChannel
 import kotlin.math.max
 import kotlin.math.min
 
 object AiContentScanner {
+    private fun loadMappedAsset(ctx: Context, assetName: String): MappedByteBuffer {
+        val fd = ctx.assets.openFd(assetName)
+        FileInputStream(fd.fileDescriptor).use { fis ->
+            return fis.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength)
+        }
+    }
+
     fun scanAudio(ctx: Context, filePath: String, modelAsset: String, blockedCsv: String, threshold: Float): JSONObject {
         val out = JSONObject()
         val blockedSet = blockedCsv.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
@@ -448,7 +531,14 @@ object AiContentScanner {
     fun scanVideoFrames(ctx: Context, filePath: String, modelAsset: String, blockedCsv: String, threshold: Float, maxFrames: Int = 8): JSONObject {
         val out = JSONObject()
         val blockedSet = blockedCsv.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
-        val classifier = ImageClassifier.createFromFile(ctx, modelAsset)
+        var taskClassifier: ImageClassifier? = null
+        var rawInterpreter: Interpreter? = null
+        try {
+            taskClassifier = ImageClassifier.createFromFile(ctx, modelAsset)
+        } catch (_: Exception) {
+            rawInterpreter = Interpreter(loadMappedAsset(ctx, modelAsset))
+        }
+
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(filePath)
@@ -462,13 +552,49 @@ object AiContentScanner {
                 val timeUs = (durMs * 1000L * (i + 1)) / (count + 1)
                 val bmp: Bitmap = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: continue
                 try {
-                    val res = classifier.classify(TensorImage.fromBitmap(bmp))
-                    res.firstOrNull()?.categories?.forEach { cat ->
-                        val lbl = (cat.label ?: cat.displayName ?: "").lowercase()
-                        if (cat.score > topScore) { topScore = cat.score; topLabel = lbl }
-                        if (cat.score >= threshold && blockedSet.any { b -> lbl.contains(b) }) {
+                    if (taskClassifier != null) {
+                        val res = taskClassifier.classify(TensorImage.fromBitmap(bmp))
+                        res.firstOrNull()?.categories?.forEach { cat ->
+                            val lbl = (cat.label ?: cat.displayName ?: "").lowercase()
+                            if (cat.score > topScore) { topScore = cat.score; topLabel = lbl }
+                            if (cat.score >= threshold && blockedSet.any { b -> lbl.contains(b) }) {
+                                flagged = true
+                                matches.put(JSONObject().put("frame", i).put("label", lbl).put("score", cat.score.toDouble()))
+                            }
+                        }
+                    } else if (rawInterpreter != null) {
+                        val inTensor = rawInterpreter.getInputTensor(0)
+                        val shape = inTensor.shape()
+                        val h = if (shape.size >= 3) shape[1] else 224
+                        val w = if (shape.size >= 3) shape[2] else 224
+                        val scaled = Bitmap.createScaledBitmap(bmp, w, h, true)
+                        val isFloat = inTensor.dataType() == DataType.FLOAT32
+                        val bufSize = w * h * 3 * (if (isFloat) 4 else 1)
+                        val inputBuf = ByteBuffer.allocateDirect(bufSize).order(ByteOrder.nativeOrder())
+                        val pixels = IntArray(w * h)
+                        scaled.getPixels(pixels, 0, w, 0, 0, w, h)
+                        for (px in pixels) {
+                            val r = ((px shr 16) and 0xFF).toFloat()
+                            val g = ((px shr 8) and 0xFF).toFloat()
+                            val b = (px and 0xFF).toFloat()
+                            if (isFloat) {
+                                inputBuf.putFloat(b - 104f)
+                                inputBuf.putFloat(g - 117f)
+                                inputBuf.putFloat(r - 123f)
+                            } else {
+                                inputBuf.put(r.toInt().toByte())
+                                inputBuf.put(g.toInt().toByte())
+                                inputBuf.put(b.toInt().toByte())
+                            }
+                        }
+                        if (scaled != bmp) scaled.recycle()
+                        val outArr = Array(1) { FloatArray(2) }
+                        rawInterpreter.run(inputBuf, outArr)
+                        val nsfwScore = outArr[0][1]
+                        if (nsfwScore > topScore) { topScore = nsfwScore; topLabel = if (nsfwScore >= threshold) "nsfw" else "sfw" }
+                        if (nsfwScore >= threshold && (blockedSet.isEmpty() || blockedSet.any { it.contains("nsfw") || it.contains("nudity") || it.contains("explicit") })) {
                             flagged = true
-                            matches.put(JSONObject().put("frame", i).put("label", lbl).put("score", cat.score.toDouble()))
+                            matches.put(JSONObject().put("frame", i).put("label", "nsfw").put("score", nsfwScore.toDouble()))
                         }
                     }
                 } finally {
@@ -482,7 +608,8 @@ object AiContentScanner {
             out.put("matches", matches)
         } finally {
             try { retriever.release() } catch (_: Exception) {}
-            classifier.close()
+            try { taskClassifier?.close() } catch (_: Exception) {}
+            try { rawInterpreter?.close() } catch (_: Exception) {}
         }
         return out
     }
@@ -565,7 +692,7 @@ object AiContentScanner {
         f.write(ai_scanner_kt)
 
 if enable_bg:
-    fg_media_call = '''val file = MediaEngine.downloadMedia(this, url, format, processId) { prog, eta, line ->
+    fg_media_call = '''val file = MediaEngine.downloadMedia(this, url, format, processId, cookies, userAgent) { prog, eta, line ->
                     val pct = prog.toInt().coerceIn(0, 100)
                     MediaHelper.showProgressNotification(this, notifId, title, "جاري التنزيل... " + pct + "%", pct, iconBmp)
                     sendProgress(callbackId, prog, eta, line)
@@ -573,11 +700,11 @@ if enable_bg:
                 if (file != null) {
                     val uri = MediaHelper.publishFileToPublicStorage(this, file)
                     val mime = MediaHelper.guessMime(file.name)
-                    MediaHelper.showCompletedNotification(this, notifId + 1000, title, "اكتمل تنزيل: " + file.name, uri, mime, iconBmp)
+                    MediaHelper.showCompletedNotification(this, notifId + 1000, title, "تم الحفظ في Downloads: " + file.name, uri, mime, iconBmp)
                     sendResult(callbackId, JSONObject().put("ok", true).put("fileName", file.name).put("path", file.absolutePath).put("uri", uri?.toString() ?: "").toString())
                 } else {
-                    sendResult(callbackId, JSONObject().put("ok", false).put("error", "لم يتم إنتاج ملف").toString())
-                }''' if enable_media else '''sendResult(callbackId, JSONObject().put("ok", false).put("error", "محرك الوسائط غير مفعّل").toString())'''
+                    sendResult(callbackId, JSONObject().put("ok", false).put("code", "NO_FILE").put("error", "لم يتم إنتاج ملف").toString())
+                }''' if enable_media else '''sendResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").put("error", "محرك الوسائط غير مفعّل").toString())'''
 
     fg_service_kt = '''package __PKG__
 
@@ -633,6 +760,8 @@ class DownloadForegroundService : Service() {
         val url = intent.getStringExtra("url") ?: ""
         val fileName = intent.getStringExtra("fileName") ?: "download.bin"
         val format = intent.getStringExtra("format") ?: ""
+        val cookies = intent.getStringExtra("cookies")
+        val userAgent = intent.getStringExtra("userAgent")
         val callbackId = intent.getStringExtra("callbackId") ?: ""
         val processId = intent.getStringExtra("processId") ?: callbackId
 
@@ -677,8 +806,9 @@ class DownloadForegroundService : Service() {
                     sendResult(callbackId, JSONObject().put("ok", true).put("fileName", fileName).put("uri", uri?.toString() ?: "").toString())
                 }
             } catch (e: Exception) {
-                MediaHelper.showCompletedNotification(this, notifId + 1000, title, "فشل التنزيل: " + (e.message ?: "خطأ"), null, "*/*", iconBmp)
-                sendResult(callbackId, JSONObject().put("ok", false).put("error", e.message ?: "failed").toString())
+                val errJson = __ERR_JSON__
+                MediaHelper.showCompletedNotification(this, notifId + 1000, title, "فشل التنزيل", null, "*/*", iconBmp)
+                sendResult(callbackId, errJson)
             } finally {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
                 stopSelf(startId)
@@ -695,54 +825,70 @@ class DownloadForegroundService : Service() {
         if (cb.isNotBlank()) activeCallback?.invoke(cb, json)
     }
 }
-'''.replace('__PKG__', pkg).replace('__FG_MEDIA_CALL__', fg_media_call)
+'''.replace('__PKG__', pkg).replace('__FG_MEDIA_CALL__', fg_media_call).replace('__ERR_JSON__', 'MediaEngine.classifyError(e.message)' if enable_media else 'JSONObject().put("ok", false).put("code", "DOWNLOAD_ERROR").put("error", e.message ?: "failed").toString()')
     with open(os.path.join(java_dir, 'DownloadForegroundService.kt'), 'w', encoding='utf-8') as f:
         f.write(fg_service_kt)
 
-media_init_block = 'try { MediaEngine.ensureInit(this) } catch (_: Exception) {}' if enable_media else ''
-extract_info_impl = '''try {
-                val res = MediaEngine.extractInfoJson(this@MainActivity, url)
-                emitBridgeResult(callbackId, res)
+media_init_block = '''try {
+            MediaEngine.ensureInit(this)
+            val prefs = getSharedPreferences("apk_studio_prefs", MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            if (now - prefs.getLong("ytdl_last_upd", 0L) > 86400000L) {
+                MediaEngine.updateEngine(this, "NIGHTLY")
+                prefs.edit().putLong("ytdl_last_upd", now).apply()
+            }
+        } catch (_: Exception) {}''' if enable_media else ''
+
+update_ytdl_impl = '''try {
+                emitBridgeResult(callbackId, MediaEngine.updateEngine(this@MainActivity, "NIGHTLY"))
             } catch (e: Exception) {
-                emitBridgeResult(callbackId, JSONObject().put("error", e.message ?: "extract failed").toString())
-            }''' if enable_media else 'emitBridgeResult(callbackId, JSONObject().put("error", "محرك الوسائط غير مفعّل").toString())'
+                emitBridgeResult(callbackId, MediaEngine.classifyError(e.message))
+            }''' if enable_media else 'emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").put("error", "محرك الوسائط غير مفعّل").toString())'
+
+extract_info_impl = '''try {
+                emitBridgeResult(callbackId, MediaEngine.extractInfoJson(this@MainActivity, url, cookies, userAgent))
+            } catch (e: Exception) {
+                emitBridgeResult(callbackId, MediaEngine.classifyError(e.message))
+            }''' if enable_media else 'emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").put("error", "محرك الوسائط غير مفعّل").toString())'
 
 start_dl_impl = ('''val intent = Intent(this@MainActivity, DownloadForegroundService::class.java).apply {
                 action = DownloadForegroundService.ACTION_MEDIA
                 putExtra("url", url)
                 putExtra("format", format)
                 putExtra("title", title.ifBlank { "تنزيل الوسائط" })
+                putExtra("cookies", cookies)
+                putExtra("userAgent", userAgent)
                 putExtra("callbackId", callbackId)
                 putExtra("processId", callbackId)
             }
             ContextCompat.startForegroundService(this@MainActivity, intent)''' if enable_bg else '''try {
                 val notifId = (System.currentTimeMillis() % 50000).toInt() + 200
                 val iconBmp = MediaHelper.decodeIcon(this@MainActivity, null)
-                val file = MediaEngine.downloadMedia(this@MainActivity, url, format, callbackId) { prog, eta, line ->
+                val file = MediaEngine.downloadMedia(this@MainActivity, url, format, callbackId, cookies, userAgent) { prog, eta, line ->
                     val pct = prog.toInt().coerceIn(0, 100)
                     MediaHelper.showProgressNotification(this@MainActivity, notifId, title.ifBlank { "تنزيل الوسائط" }, "جاري التنزيل... " + pct + "%", pct, iconBmp)
                     emitBridgeProgress(callbackId, prog, eta, line)
                 }
                 if (file != null) {
                     val uri = MediaHelper.publishFileToPublicStorage(this@MainActivity, file)
-                    MediaHelper.showCompletedNotification(this@MainActivity, notifId + 1000, title.ifBlank { file.name }, "تم الحفظ في المعرض/التنزيلات: " + file.name, uri, MediaHelper.guessMime(file.name), iconBmp)
+                    MediaHelper.showCompletedNotification(this@MainActivity, notifId + 1000, title.ifBlank { file.name }, "تم الحفظ في Downloads: " + file.name, uri, MediaHelper.guessMime(file.name), iconBmp)
                     emitBridgeResult(callbackId, JSONObject().put("ok", true).put("fileName", file.name).put("path", file.absolutePath).put("uri", uri?.toString() ?: "").toString())
                 } else {
-                    emitBridgeResult(callbackId, JSONObject().put("ok", false).put("error", "لم يتم إنتاج ملف").toString())
+                    emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "NO_FILE").put("error", "لم يتم إنتاج ملف").toString())
                 }
             } catch (e: Exception) {
-                emitBridgeResult(callbackId, JSONObject().put("ok", false).put("error", e.message ?: "failed").toString())
-            }''') if enable_media else 'emitBridgeResult(callbackId, JSONObject().put("ok", false).put("error", "محرك الوسائط غير مفعّل").toString())'
+                emitBridgeResult(callbackId, MediaEngine.classifyError(e.message))
+            }''') if enable_media else 'emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").put("error", "محرك الوسائط غير مفعّل").toString())'
 
 cancel_dl_impl = 'MediaEngine.cancel(processId)' if enable_media else ''
 
 scan_ai_impl = '''try {
                 val f = File(filePath)
                 if (!f.exists()) {
-                    emitBridgeResult(callbackId, JSONObject().put("error", "الملف غير موجود").toString())
+                    emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "NOT_FOUND").put("error", "الملف غير موجود").toString())
                     return@execute
                 }
-                val result = JSONObject()
+                val result = JSONObject().put("ok", true)
                 var blocked = false
                 if (audioModel.isNotBlank()) {
                     val aRes = AiContentScanner.scanAudio(this@MainActivity, filePath, audioModel, audioBlockedCsv, threshold)
@@ -758,11 +904,14 @@ scan_ai_impl = '''try {
                 if (blocked) {
                     f.delete()
                     result.put("deleted", true)
+                } else {
+                    val uri = MediaHelper.publishFileToPublicStorage(this@MainActivity, f)
+                    result.put("uri", uri?.toString() ?: "")
                 }
                 emitBridgeResult(callbackId, result.toString())
             } catch (e: Exception) {
-                emitBridgeResult(callbackId, JSONObject().put("error", e.message ?: "scan failed").toString())
-            }''' if enable_tflite else 'emitBridgeResult(callbackId, JSONObject().put("error", "الذكاء الاصطناعي المحلي غير مفعّل").toString())'
+                emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "SCAN_ERROR").put("error", e.message ?: "scan failed").toString())
+            }''' if enable_tflite else 'emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").put("error", "الذكاء الاصطناعي المحلي غير مفعّل").toString())'
 
 http_dl_impl = '''val intent = Intent(this@MainActivity, DownloadForegroundService::class.java).apply {
                 action = DownloadForegroundService.ACTION_HTTP
@@ -927,10 +1076,9 @@ class MainActivity : Activity() {
                 fileUploadCallback?.onReceiveValue(null)
                 fileUploadCallback = filePathCallback
                 return try {
-                    val accepts = fileChooserParams?.acceptTypes?.joinToString(",") ?: ""
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = if (accepts.contains("image")) "image/*" else "*/*"
+                        type = "*/*"
                         if (fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
                             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                         }
@@ -938,17 +1086,8 @@ class MainActivity : Activity() {
                     startActivityForResult(Intent.createChooser(intent, "اختر ملفاً"), FILE_CHOOSER_REQ)
                     true
                 } catch (_: Exception) {
-                    try {
-                        val fallback = Intent(Intent.ACTION_GET_CONTENT).apply {
-                            addCategory(Intent.CATEGORY_OPENABLE)
-                            type = "*/*"
-                        }
-                        startActivityForResult(Intent.createChooser(fallback, "اختر ملفاً"), FILE_CHOOSER_REQ)
-                        true
-                    } catch (_: Exception) {
-                        fileUploadCallback = null
-                        false
-                    }
+                    fileUploadCallback = null
+                    false
                 }
             }
         }
@@ -997,12 +1136,27 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun updateYoutubeDL(callbackId: String) {
+            executor.execute { __UPDATE_YTDL__ }
+        }
+
+        @JavascriptInterface
         fun extractMediaInfo(url: String, callbackId: String) {
+            extractMediaInfoEx(url, "", "", callbackId)
+        }
+
+        @JavascriptInterface
+        fun extractMediaInfoEx(url: String, cookies: String?, userAgent: String?, callbackId: String) {
             executor.execute { __EXTRACT_INFO__ }
         }
 
         @JavascriptInterface
         fun startMediaDownload(url: String, format: String, title: String, callbackId: String) {
+            startMediaDownloadEx(url, format, title, "", "", callbackId)
+        }
+
+        @JavascriptInterface
+        fun startMediaDownloadEx(url: String, format: String, title: String, cookies: String?, userAgent: String?, callbackId: String) {
             executor.execute { __START_DL__ }
         }
 
@@ -1092,7 +1246,7 @@ class MainActivity : Activity() {
         return super.onKeyDown(k, e)
     }
 }
-'''.replace('__PKG__', pkg).replace('__ENTRY__', entry_html).replace('__FG_HOOK_SETUP__', fg_hook_setup).replace('__MEDIA_INIT__', media_init_block).replace('__CAP_MEDIA__', 'true' if enable_media else 'false').replace('__CAP_BG__', 'true' if enable_bg else 'false').replace('__CAP_TFLITE__', 'true' if enable_tflite else 'false').replace('__EXTRACT_INFO__', extract_info_impl).replace('__START_DL__', start_dl_impl).replace('__CANCEL_DL__', cancel_dl_impl).replace('__SCAN_AI__', scan_ai_impl).replace('__HTTP_DL__', http_dl_impl)
+'''.replace('__PKG__', pkg).replace('__ENTRY__', entry_html).replace('__FG_HOOK_SETUP__', fg_hook_setup).replace('__MEDIA_INIT__', media_init_block).replace('__CAP_MEDIA__', 'true' if enable_media else 'false').replace('__CAP_BG__', 'true' if enable_bg else 'false').replace('__CAP_TFLITE__', 'true' if enable_tflite else 'false').replace('__UPDATE_YTDL__', update_ytdl_impl).replace('__EXTRACT_INFO__', extract_info_impl).replace('__START_DL__', start_dl_impl).replace('__CANCEL_DL__', cancel_dl_impl).replace('__SCAN_AI__', scan_ai_impl).replace('__HTTP_DL__', http_dl_impl)
 
 with open(os.path.join(java_dir, 'MainActivity.kt'), 'w', encoding='utf-8') as f:
     f.write(main_activity_kt)
