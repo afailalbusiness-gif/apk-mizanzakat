@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APK Studio Pro v25 — Ultimate Android Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/eclipse.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/dialog/dialog.min.css" />
+  <style>
+    :root {
+      --accent:#6366f1; --accent-2:#8b5cf6; --accent-soft:rgba(99,102,241,.14);
+      --bg:#060913; --bg-grad:radial-gradient(circle at 12% 8%,rgba(99,102,241,.14),transparent 36%),radial-gradient(circle at 88% 15%,rgba(16,185,129,.08),transparent 34%);
+      --surface:rgba(15,23,42,.84); --surface-solid:#0f172a; --surface-2:rgba(30,41,59,.72);
+      --text:#f8fafc; --muted:#94a3b8; --border:rgba(148,163,184,.18);
+      --success:#10b981; --warn:#f59e0b; --danger:#ef4444; --shadow:0 18px 42px rgba(0,0,0,.35);
+    }
+    [data-theme="light"] {
+      --bg:#eef2f7; --bg-grad:radial-gradient(circle at 12% 8%,rgba(99,102,241,.1),transparent 40%),radial-gradient(circle at 88% 15%,rgba(16,185,129,.07),transparent 36%);
+      --surface:rgba(255,255,255,.9); --surface-solid:#ffffff; --surface-2:rgba(241,245,249,.94);
+      --text:#0f172a; --muted:#64748b; --border:rgba(15,23,42,.11); --shadow:0 12px 32px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{max-width:100vw;overflow-x:hidden;margin:0;padding:0}
+    body{background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--text);line-height:1.5;padding-bottom:88px;transition:background-color .25s,color .25s,padding-bottom .2s}
+    body.kb-open{padding-bottom:320px}
+    svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+    .topbar{position:sticky;top:0;z-index:50;width:100%;max-width:100vw;background:rgba(10,15,28,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    [data-theme="light"] .topbar{background:rgba(255,255,255,.92)}
+    .brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px;white-space:nowrap;min-width:0;flex:1 1 auto}
+    .brand-badge{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 16px rgba(99,102,241,.32)}
+    .brand-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .ver-pill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);flex-shrink:0}
+    .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:nowrap}
+    .icon-btn{height:34px;min-width:34px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-weight:700;font-size:11.5px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:transform .15s,border-color .2s,background-color .2s}
+    .icon-btn:hover,.icon-btn[aria-expanded="true"]{border-color:var(--accent)}
+    .more-menu-wrap{position:relative;flex-shrink:0}
+    .more-dropdown{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:min(248px,calc(100vw - 24px));z-index:120;background:rgba(15,23,42,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:0 22px 50px rgba(0,0,0,.48);opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+    [data-theme="light"] .more-dropdown{background:rgba(255,255,255,.94);box-shadow:0 18px 40px rgba(15,23,42,.16)}
+    .more-menu-wrap.open .more-dropdown{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+    .more-item{width:100%;border:none;background:transparent;color:var(--text);padding:9px 11px;border-radius:11px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:start;transition:background-color .14s,color .14s}
+    .more-item:hover{background:var(--accent-soft);color:var(--accent)}
+    .more-item.danger{color:#f87171}
+    .more-item.danger:hover{background:rgba(239,68,68,.12);color:#ef4444}
+    .more-divider{height:1px;background:var(--border);margin:4px 6px}
+    @media(max-width:360px){.topbar{padding:8px 10px;gap:6px}.brand{font-size:13.5px;gap:6px}.brand-badge{width:28px;height:28px}.icon-btn{height:32px;min-width:32px;padding:0 8px}}
+    .shell{width:100%;max-width:1200px;margin:14px auto;padding:0 12px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px;align-items:start}
+    .shell > div,.shell > section{min-width:0;max-width:100%}
+    @media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr)}}
+    .view-panel{display:none;min-width:0;max-width:100%}.view-panel.active{display:block}
+    @media(min-width:961px){#panel-preview{display:block!important}}
+    .desktop-tabs{display:flex;gap:8px;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);padding:5px;border-radius:14px;backdrop-filter:blur(14px)}
+    @media(max-width:960px){.desktop-tabs{display:none}}
+    .dtab{flex:1;border:none;background:transparent;color:var(--muted);padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;white-space:nowrap}
+    .dtab.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.35)}
+    .card{background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:15px;box-shadow:var(--shadow);min-width:0;max-width:100%;overflow:hidden}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:800;margin-bottom:14px;min-width:0;flex-wrap:wrap}
+    .sec-title{display:flex;align-items:center;gap:9px;min-width:0}
+    .sec-ico{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    label.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:11px 0 5px}
+    input[type="text"],input[type="password"],input[type="number"],input[type="url"],textarea.plain-inp{width:100%;max-width:100%;min-width:0;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+    input:focus,textarea.plain-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    .ltr{direction:ltr;text-align:left}
+    .row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
+    .row-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+    @media(max-width:540px){.row-2,.row-3{grid-template-columns:minmax(0,1fr)}}
+    .field-error{border-color:var(--danger)!important;box-shadow:0 0 0 3px rgba(239,68,68,.28)!important;animation:errPulse .9s ease infinite alternate}
+    .field-err-msg{color:#f87171;font-size:11.5px;font-weight:700;margin-top:5px;display:none}
+    .field-err-msg.show{display:block}
+    @keyframes errPulse{from{box-shadow:0 0 0 2px rgba(239,68,68,.22)}to{box-shadow:0 0 0 5px rgba(239,68,68,.42)}}
+    .cselect-wrap{position:relative;width:100%;max-width:100%;min-width:0}
+    .cselect-trigger{width:100%;max-width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);backdrop-filter:blur(12px);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;transition:border-color .2s,box-shadow .2s}
+    .cselect-trigger:hover,.cselect-wrap.open .cselect-trigger{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    .cselect-trigger .cs-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+    .cselect-trigger .cs-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cselect-arrow{transition:transform .2s ease;color:var(--muted);flex-shrink:0}
+    .cselect-wrap.open .cselect-arrow{transform:rotate(180deg);color:var(--accent)}
+    .cselect-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:80;background:var(--surface-solid);border:1px solid var(--border);border-radius:14px;box-shadow:0 20px 44px rgba(0,0,0,.42);padding:6px;max-height:250px;overflow-y:auto;opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+    [data-theme="light"] .cselect-menu{box-shadow:0 18px 36px rgba(15,23,42,.14)}
+    .cselect-wrap.open .cselect-menu{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+    .cselect-opt{width:100%;border:none;background:transparent;color:var(--text);padding:9px 11px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:start;transition:background-color .14s,color .14s}
+    .cselect-opt:hover{background:var(--surface-2)}
+    .cselect-opt.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+    .studio-compact{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:10px;min-width:0;max-width:100%;flex-wrap:wrap}
+    #iconSvgPreview{width:66px;height:66px;flex-shrink:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+    .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    .swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s;flex-shrink:0}
+    .swatch.active{border-color:var(--text);transform:scale(1.14)}
+    .color-trigger-btn{height:36px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:border-color .2s}
+    .color-trigger-btn:hover{border-color:var(--accent)}
+    .color-dot{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.3);flex-shrink:0}
+    .sym-row{display:flex;gap:6px;flex-wrap:wrap;max-width:100%}
+    .sym-chip{padding:6px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:all .15s}
+    .sym-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+    .splash-preview-box{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);min-width:0;flex-wrap:wrap}
+    .splash-mini{width:44px;height:76px;border-radius:10px;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+    .toggle-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .toggle-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:10px 13px;cursor:pointer;transition:border-color .2s;min-width:0}
+    .toggle-item > div{min-width:0;flex:1}
+    .toggle-item:hover{border-color:rgba(99,102,241,.45)}
+    .toggle-item strong{display:block;font-size:12.8px;color:var(--text)}
+    .toggle-item span{display:block;font-size:11px;color:var(--muted)}
+    .toggle-item input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+    .sub-engine-box{margin-top:12px;padding:12px;border-radius:15px;border:1px solid var(--border);background:rgba(99,102,241,.06);min-width:0}
+    .sub-engine-title{font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+    .lang-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    @media(max-width:500px){.lang-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .lang-tile{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s;min-width:0}
+    .lang-tile strong{font-size:12.5px;color:var(--text)}.lang-tile span{font-size:10.5px;color:var(--muted)}
+    .lang-tile.active{border-color:var(--accent);background:var(--accent-soft)}.lang-tile.active strong{color:var(--accent)}
+    .tpl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+    @media(max-width:520px){.tpl-grid{grid-template-columns:minmax(0,1fr)}}
+    .tpl-card{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:start;transition:all .15s;min-width:0}
+    .tpl-card strong{display:block;font-size:12.5px;color:var(--text)}.tpl-card span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    .tpl-card.active{border-color:var(--accent);background:var(--accent-soft)}.tpl-card.active strong{color:var(--accent)}
+    .native-upload-box{border:1.5px dashed var(--border);border-radius:14px;padding:12px;background:var(--surface-2);text-align:center;max-width:100%;overflow:hidden}
+    .native-file-inp{display:block;width:100%;max-width:100%;margin-top:8px;padding:8px;background:var(--surface-solid);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:12px;cursor:pointer}
+    .native-file-inp::file-selector-button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:700;margin-inline-end:8px;cursor:pointer}
+    .icon-file-inp{display:block;width:100%;max-width:100%;font-size:12px;color:var(--muted);background:var(--surface-solid);border:1px solid var(--border);border-radius:10px;padding:6px}
+    .icon-file-inp::file-selector-button{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-weight:700;margin-inline-end:8px;cursor:pointer}
+    .editor-shell{display:none;margin-top:10px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#141414;direction:ltr;text-align:left;max-width:100%;min-width:0}
+    .editor-shell.open{display:block}
+    .editor-shell.fullscreen{position:fixed;inset:0 0 60px 0;z-index:95;margin:0;border-radius:0;display:flex;flex-direction:column}
+    @media(min-width:961px){.editor-shell.fullscreen{inset:0}}
+    .editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#131c31;border-bottom:1px solid var(--border);max-width:100%}
+    .ed-tool-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%}
+    .ed-btn{background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.22);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .ed-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+    .editor-find-bar{display:none;padding:7px 10px;background:#0f172a;border-bottom:1px solid var(--border);align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+    .editor-find-bar.open{display:flex}
+    .editor-find-bar input{flex:1;min-width:95px;padding:6px 9px!important;font-size:12px!important;border-radius:8px!important;background:#1e293b!important;color:#fff!important}
+    .cm-host{height:290px;overflow:hidden;width:100%;max-width:100%;min-width:0}.editor-shell.fullscreen .cm-host{flex:1;height:auto}
+    .CodeMirror{height:100%!important;width:100%!important;max-width:100%!important;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12.5px;line-height:1.55}
+    #fallbackTextarea{width:100%;height:100%;background:#141414;color:#e2e8f0;border:none;padding:10px;font-family:monospace;font-size:12.5px;resize:none;outline:none;display:none}
+    .editor-statusbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;background:#131c31;border-top:1px solid var(--border);color:#94a3b8;font-size:11px;font-family:ui-monospace,Consolas,monospace}
+    .console-shell{margin-top:8px;border:1px solid var(--border);border-radius:12px;background:#0a0f1d;overflow:hidden;direction:ltr;text-align:left;max-width:100%}
+    .console-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#111827;border-bottom:1px solid var(--border);font-size:11.5px;font-weight:700;color:#cbd5e1;cursor:pointer}
+    .console-body{max-height:140px;overflow-y:auto;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;display:none}
+    .console-body.open{display:block}
+    .con-line{padding:3px 0;border-bottom:1px solid rgba(148,163,184,.08);white-space:pre-wrap;word-break:break-word}
+    .con-log{color:#cbd5e1}.con-warn{color:#fbbf24}.con-error{color:#f87171}
+    .acc-btn{width:100%;max-width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;transition:border-color .2s;text-align:start}
+    .acc-btn:hover{border-color:var(--accent)}
+    .acc-chevron{transition:transform .2s;flex-shrink:0}.acc-btn.open .acc-chevron{transform:rotate(180deg)}
+    .acc-body{display:none;padding-top:12px;min-width:0;max-width:100%}.acc-body.open{display:block}
+    .btn{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .15s,opacity .2s;white-space:nowrap;max-width:100%}
+    .btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    .btn-accent{background:var(--accent);color:#fff;width:100%}
+    .btn-build{background:linear-gradient(135deg,#10b981,#059669);color:#fff;width:100%;padding:14px;font-size:14.5px;box-shadow:0 10px 24px rgba(16,185,129,.28)}
+    .action-dock-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+    @media(max-width:440px){.action-dock-grid{grid-template-columns:minmax(0,1fr)}}
+    .btn-zip{background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;width:100%;padding:11px 10px;font-size:12.5px}
+    .btn-html{background:var(--surface-2);color:var(--text);border:1px solid var(--border);width:100%;padding:11px 10px;font-size:12.5px}
+    .btn-sm{padding:7px 11px;font-size:12px;border-radius:9px}
+    .msg-box{margin-top:10px;padding:11px 13px;border-radius:12px;font-size:12.5px;background:var(--accent-soft);color:var(--text);border:1px solid var(--border);display:none;word-break:break-word;white-space:pre-line}
+    .msg-box.ok{background:rgba(16,185,129,.14);color:#34d399;border-color:rgba(16,185,129,.35)}
+    .msg-box.err{background:rgba(239,68,68,.14);color:#f87171;border-color:rgba(239,68,68,.35)}
+    .prog-track{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#10b981);transition:width .35s}
+    .edit-pill{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);color:#fbbf24;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;display:none;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .gh-app-card{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+    .gh-app-top{display:flex;gap:12px;align-items:center}
+    .gh-app-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .meta-tag{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--surface-solid);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+    .gh-app-acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .bridge-doc{background:#0a0f1d;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:11px;color:#94a3b8;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre;max-width:100%}
+    .phone-wrap{position:sticky;top:74px;display:flex;flex-direction:column;align-items:center;max-width:100%}
+    .preview-header{display:flex;align-items:center;justify-content:space-between;width:304px;max-width:100%;margin-bottom:8px;gap:6px}
+    .preview-label{font-size:12.5px;font-weight:700;color:var(--muted)}
+    .phone{width:304px;max-width:100%;height:610px;background:#020617;border-radius:44px;padding:12px;border:3px solid #334155;box-shadow:0 28px 60px rgba(0,0,0,.48);display:flex;flex-direction:column;position:relative}
+    .phone-statusbar{height:22px;background:var(--accent);border-radius:26px 26px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:10px;font-weight:700;color:#fff;transition:background .2s;direction:ltr}
+    .phone-cam{width:11px;height:11px;background:#020617;border:2px solid #334155;border-radius:50%;position:absolute;top:17px;left:50%;transform:translateX(-50%);z-index:4}
+    .phone-screen{flex:1;background:#070b14;border-radius:0 0 28px 28px;overflow:hidden;position:relative}
+    .phone-screen.fullscreen-sim{border-radius:28px}
+    .phone-screen iframe{width:100%;height:100%;border:none;display:block}
+    .phone-bar{width:92px;height:4px;background:#475569;border-radius:4px;margin:9px auto 2px}
+    .splash-sim-overlay{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;transition:opacity .3s ease}
+    .splash-sim-overlay.show{display:flex}
+    @media(max-width:960px){
+      #panel-preview.active{position:fixed;top:0;left:0;right:0;bottom:60px;z-index:60;background:#070b14;margin:0;padding:0}
+      #panel-preview .phone-wrap{position:static;width:100%;height:100%;display:block}
+      #panel-preview .preview-header,#panel-preview .phone-cam,#panel-preview .phone-bar,#panel-preview .phone-statusbar{display:none}
+      #panel-preview .phone{width:100%;height:100%;padding:0;border:none;border-radius:0;box-shadow:none}
+      #panel-preview .phone-screen{width:100%;height:100%;border-radius:0}
+    }
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;height:60px;background:rgba(10,15,28,.96);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:none;grid-template-columns:repeat(3,1fr);padding:4px 8px}
+    [data-theme="light"] .bottom-nav{background:rgba(255,255,255,.96)}
+    @media(max-width:960px){.bottom-nav{display:grid}}
+    .nav-tab{background:none;border:none;color:var(--muted);padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;cursor:pointer}
+    .nav-tab.active{color:var(--accent)}
+    .toast-wrap{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:250;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(92vw,380px)}
+    .toast-item{background:rgba(15,23,42,.95);backdrop-filter:blur(12px);color:#f8fafc;border:1px solid var(--border);padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.45);text-align:center;animation:toastIn .2s ease}
+    @keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Custom Glassmorphic Color Picker Modal */
+    .cp-backdrop{position:fixed;inset:0;z-index:220;background:rgba(2,6,23,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+    .cp-backdrop.open{opacity:1;pointer-events:auto}
+    .cp-modal{width:100%;max-width:340px;background:var(--surface-solid);border:1px solid var(--border);border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.94) translateY(10px);transition:transform .2s ease}
+    .cp-backdrop.open .cp-modal{transform:scale(1) translateY(0)}
+    .cp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800;font-size:14px}
+    .cp-canvas-wrap{position:relative;width:100%;height:165px;border-radius:14px;overflow:hidden;border:1px solid var(--border);touch-action:none;cursor:crosshair}
+    .cp-canvas-wrap canvas{width:100%;height:100%;display:block}
+    .cp-cursor{position:absolute;width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);transform:translate(-50%,-50%);pointer-events:none}
+    .cp-hue-wrap{margin-top:12px}
+    .cp-hue{width:100%;height:14px;border-radius:99px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%);outline:none;cursor:pointer;border:1px solid var(--border)}
+    .cp-hue::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+    .cp-hex-row{display:flex;align-items:center;gap:6px;margin-top:12px}
+    .cp-preview-chip{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);flex-shrink:0}
+    .cp-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+    .cp-presets .swatch{width:24px;height:24px}
+  </style>
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Custom Glassmorphic Color Picker Modal -->
+<div class="cp-backdrop" id="colorPickerBackdrop" onclick="if(event.target===this)closeColorPicker()">
+  <div class="cp-modal" role="dialog" aria-modal="true">
+    <div class="cp-head">
+      <span id="cpTitle" data-i18n="cpTitle">منتقي الألوان الذكي</span>
+      <button type="button" class="icon-btn" onclick="closeColorPicker()">✕</button>
+    </div>
+    <div class="cp-canvas-wrap" id="cpCanvasWrap">
+      <canvas id="cpSvCanvas" width="300" height="165"></canvas>
+      <div class="cp-cursor" id="cpCursor" style="left:75%;top:20%;"></div>
+    </div>
+    <div class="cp-hue-wrap">
+      <input type="range" id="cpHueSlider" class="cp-hue" min="0" max="360" value="238" oninput="onCpHueInput(this.value)" />
+    </div>
+    <div class="cp-hex-row">
+      <div class="cp-preview-chip" id="cpLiveSwatch"></div>
+      <input type="text" id="cpHexInput" class="ltr" value="#6366f1" maxlength="7" oninput="onCpHexTyped(this.value)" style="flex:1;padding:8px 10px;" />
+      <button type="button" class="btn btn-ghost btn-sm" onclick="copyCpHex()" title="Copy">Copy</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="pasteCpHex()" title="Paste">Paste</button>
+    </div>
+    <div class="cp-presets" id="cpModalPresets"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" class="btn btn-accent" onclick="applyColorPicker()" data-i18n="cpApply">تطبيق اللون</button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg></div>
+    <span class="brand-name">APK Studio Pro</span><span class="ver-pill">v25</span>
+  </div>
+  <div class="top-actions">
+    <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+    <button type="button" class="icon-btn" id="langToggleBtn" onclick="toggleUiLang()">EN</button>
+    <div class="more-menu-wrap" id="moreMenuWrap">
+      <button type="button" class="icon-btn" id="moreMenuBtn" onclick="toggleMoreMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>
+      </button>
+      <div class="more-dropdown" id="moreDropdown" role="menu">
+        <button type="button" class="more-item" role="menuitem" onclick="toggleThemeManual();closeMoreMenu()">
+          <span id="themeMenuIcon" style="display:inline-flex;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </span>
+          <span id="themeMenuLabel">الوضع النهاري (Light)</span>
+        </button>
+        <div class="more-divider"></div>
+        <button type="button" class="more-item" role="menuitem" onclick="exportProjectBackupJson();closeMoreMenu()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="menuExpJson">تصدير المشروع (.json)</span>
+        </button>
+        <button type="button" class="more-item" role="menuitem" onclick="$('importJsonFile').click();closeMoreMenu()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-i18n="menuImpJson">استيراد مشروع (.json)</span>
+        </button>
+        <button type="button" class="more-item" role="menuitem" onclick="exportStandaloneHtml();closeMoreMenu()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+          <span data-i18n="menuSaveHtml">حفظ HTML المستقل</span>
+        </button>
+        <div class="more-divider"></div>
+        <button type="button" class="more-item danger" role="menuitem" id="resetProjBtn" onclick="resetProjectAll();closeMoreMenu()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span data-i18n="btnResetShort">إعادة ضبط المشروع</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div>
+    <div class="desktop-tabs">
+      <button type="button" class="dtab active" id="dtab-studio" onclick="switchTab('studio')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span data-i18n="tabStudio">الاستوديو</span>
+      </button>
+      <button type="button" class="dtab" id="dtab-apps" onclick="switchTab('apps')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        <span data-i18n="tabApps">تطبيقاتي السحابية</span>
+      </button>
+    </div>
+
+    <section id="panel-studio" class="view-panel active">
+      <div id="editPill" class="edit-pill">
+        <span id="editPillText"></span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetProjectAll()" data-i18n="newApp">+ تطبيق جديد</button>
+      </div>
+
+      <!-- STEP 1: Source Content, Templates & CodeMirror 5 Editor -->
+      <div class="card" id="cardContent">
+        <div class="sec-head"><div class="sec-title"><span class="sec-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span data-i18n="secContent">1. المحتوى والقوالب ومحرر الكود *</span></div></div>
+        <div class="lang-grid">
+          <div class="lang-tile active" data-lang="html" onclick="selectLang('html',this)"><strong>HTML5 / CSS3</strong><span data-i18n="langHtml">صفحة ويب كاملة</span></div>
+          <div class="lang-tile" data-lang="js" onclick="selectLang('js',this)"><strong>JavaScript</strong><span data-i18n="langJs">تطبيق برمجي</span></div>
+          <div class="lang-tile" data-lang="py" onclick="selectLang('py',this)"><strong>Python 3</strong><span data-i18n="langPy">بايثون حي</span></div>
+          <div class="lang-tile" data-lang="md" onclick="selectLang('md',this)"><strong>Markdown</strong><span data-i18n="langMd">كتاب ومقالات</span></div>
+          <div class="lang-tile" data-lang="zip" onclick="selectLang('zip',this)"><strong>Project ZIP</strong><span data-i18n="langZip">موقع كامل</span></div>
+          <div class="lang-tile" data-lang="demo" onclick="selectLang('demo',this)"><strong data-i18n="langDemoTitle">سوق القوالب</strong><span data-i18n="langDemo">5 قوالب جاهزة</span></div>
+        </div>
+        <div id="demoWrap" class="tpl-grid" style="display:none;">
+          <button type="button" class="tpl-card active" data-tpl="starter" onclick="selectTemplate('starter',this)"><strong data-i18n="tplStarter">1. التطبيق الذكي الحديث</strong><span data-i18n="tplStarterDesc">واجهة بداية متجاوبة مع تبديل السمة</span></button>
+          <button type="button" class="tpl-card" data-tpl="bridge" onclick="selectTemplate('bridge',this)"><strong data-i18n="tplBridge">2. مختبر الجسر v25 (إشعارات & الخلفية)</strong><span data-i18n="tplBridgeDesc">اختبار الإشعارات المجدولة والاهتزاز والوسائط</span></button>
+          <button type="button" class="tpl-card" data-tpl="store" onclick="selectTemplate('store',this)"><strong data-i18n="tplStore">3. متجر إلكتروني مع سلة مشتريات</strong><span data-i18n="tplStoreDesc">سلة كاملة محفوظة في LocalStorage</span></button>
+          <button type="button" class="tpl-card" data-tpl="tasbeeh" onclick="selectTemplate('tasbeeh',this)"><strong data-i18n="tplTasbeeh">4. مسبحة / عداد عادات بالاهتزاز</strong><span data-i18n="tplTasbeehDesc">عداد مستمر مع Haptics عبر AndroidBridge</span></button>
+          <button type="button" class="tpl-card" data-tpl="news" onclick="selectTemplate('news',this)" style="grid-column:1 / -1;"><strong data-i18n="tplNews">5. قارئ أخبار / API يعمل بدون إنترنت</strong><span data-i18n="tplNewsDesc">جلب من API مع تخزين مؤقت تلقائي Offline-First</span></button>
+        </div>
+        <div id="uploadWrap"><div class="native-upload-box" id="uploadBoxWrap"><div id="dropText" style="font-weight:700;font-size:13px;color:var(--text);"></div><input type="file" id="sourceFile" class="native-file-inp" /></div></div>
+        <div id="sourceStatus" class="msg-box"></div>
+        <div class="field-err-msg" id="err_sourceCode"></div>
+        <div id="codeWrap" style="margin-top:10px;">
+          <button type="button" class="acc-btn open" id="editorAccBtn" onclick="toggleCode()"><span data-i18n="btnToggleEditor">محرر CodeMirror 5 الاحترافي</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="editor-shell open" id="editorShell">
+            <div class="editor-toolbar">
+              <div class="ed-tool-group">
+                <button type="button" class="ed-btn" id="edFindBtn" onclick="toggleEditorFind()">🔍 Find</button>
+                <button type="button" class="ed-btn" id="edWrapBtn" onclick="toggleEditorWrap()">Wrap</button>
+                <button type="button" class="ed-btn" onclick="formatEditorCode()">Format</button>
+                <button type="button" class="ed-btn" onclick="copyEditorCode()">Copy</button>
+                <button type="button" class="ed-btn" onclick="pasteCodeFromClipboard()">Paste</button>
+                <button type="button" class="ed-btn" onclick="clearEditorCode()">Clear</button>
+              </div>
+              <div class="ed-tool-group">
+                <button type="button" class="ed-btn active" onclick="updatePreview(true)">▶ Run</button>
+                <button type="button" class="ed-btn" id="edFullBtn" onclick="toggleEditorFullscreen()">⛶</button>
+              </div>
+            </div>
+            <div class="editor-find-bar" id="editorFindBar">
+              <input type="text" id="findInp" placeholder="Find..." /><input type="text" id="replaceInp" placeholder="Replace..." />
+              <button type="button" class="ed-btn" onclick="cmFindNext(false)">▲</button><button type="button" class="ed-btn" onclick="cmFindNext(true)">▼</button>
+              <button type="button" class="ed-btn" onclick="cmReplaceOne()">Replace</button><button type="button" class="ed-btn" onclick="cmReplaceAll()">All</button>
+              <button type="button" class="ed-btn" onclick="toggleEditorFind()">✕</button>
+            </div>
+            <div class="cm-host" id="cmHost"><textarea id="fallbackTextarea" spellcheck="false"></textarea></div>
+            <div class="editor-statusbar"><span id="edCursorInfo">Ln 1, Col 1</span><span id="edStatsInfo">0 lines • 0 chars</span></div>
+          </div>
+          <div class="console-shell">
+            <div class="console-head" onclick="toggleConsoleBody()"><span>Console Output (<span id="consoleCount">0</span>)</span><button type="button" class="ed-btn" onclick="event.stopPropagation();clearConsole()">Clear</button></div>
+            <div class="console-body" id="consoleBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Identity & Smart Icon -->
+      <div class="card" id="cardIdentity">
+        <div class="sec-head"><div class="sec-title"><span class="sec-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span><span data-i18n="secIdentity">2. هوية التطبيق والأيقونة الذكية</span></div></div>
+        <label class="lbl" data-i18n="lblAppName">اسم التطبيق *</label>
+        <input type="text" id="appName" value="" data-i18n-ph="phAppName" placeholder="مثال: تطبيقي الذكي 🚀" />
+        <div class="field-err-msg" id="err_appName"></div>
+        <div class="studio-compact">
+          <div id="iconSvgPreview"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;" data-i18n="lblIconUpload">أيقونة التطبيق (ضغط تلقائي 512×512 PNG)</div>
+            <input type="file" id="iconFile" accept="image/*,.svg" class="icon-file-inp" />
+            <button type="button" id="clearIconBtn" class="btn btn-ghost btn-sm" style="display:none;margin-top:6px;" onclick="clearUploadedIcon()" data-i18n="btnRemoveIcon">إزالة الصورة</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="acc-btn" id="iconStyleAccBtn" onclick="toggleAcc('accIconStyle',this)"><span data-i18n="accIconCustomize">تخصيص الأيقونة والتدرجات (16 رمزاً)</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div id="accIconStyle" class="acc-body">
+            <div class="swatches" id="swatches">
+              <button type="button" class="color-trigger-btn" onclick="openColorPicker('brand')">
+                <span class="color-dot" id="brandColorDot" style="background:#6366f1;"></span>
+                <span id="brandHexLbl" class="ltr">#6366f1</span>
+              </button>
+            </div>
+            <label class="lbl" style="margin-top:4px;" data-i18n="lblGradStyle">نمط التدرج اللوني</label>
+            <div class="cselect-wrap" id="cs_gradStyle" style="margin-bottom:10px;"></div>
+            <div class="sym-row" id="symRow">
+              <button type="button" class="sym-chip active" data-sym="letter" onclick="setSymbol('letter',this)" data-i18n="symLetter">حرف/إيموجي</button>
+              <button type="button" class="sym-chip" data-sym="spark" onclick="setSymbol('spark',this)" data-i18n="symSpark">ذكي</button>
+              <button type="button" class="sym-chip" data-sym="code" onclick="setSymbol('code',this)" data-i18n="symCode">كود</button>
+              <button type="button" class="sym-chip" data-sym="check" onclick="setSymbol('check',this)" data-i18n="symCheck">مهام</button>
+              <button type="button" class="sym-chip" data-sym="bag" onclick="setSymbol('bag',this)" data-i18n="symBag">متجر</button>
+              <button type="button" class="sym-chip" data-sym="book" onclick="setSymbol('book',this)" data-i18n="symBook">كتاب</button>
+              <button type="button" class="sym-chip" data-sym="tasbeeh" onclick="setSymbol('tasbeeh',this)" data-i18n="symTasbeeh">تسبيح</button>
+              <button type="button" class="sym-chip" data-sym="video" onclick="setSymbol('video',this)" data-i18n="symVideo">فيديو</button>
+              <button type="button" class="sym-chip" data-sym="music" onclick="setSymbol('music',this)" data-i18n="symMusic">صوت</button>
+              <button type="button" class="sym-chip" data-sym="game" onclick="setSymbol('game',this)" data-i18n="symGame">ألعاب</button>
+              <button type="button" class="sym-chip" data-sym="chat" onclick="setSymbol('chat',this)" data-i18n="symChat">دردشة</button>
+              <button type="button" class="sym-chip" data-sym="tools" onclick="setSymbol('tools',this)" data-i18n="symTools">أدوات</button>
+              <button type="button" class="sym-chip" data-sym="health" onclick="setSymbol('health',this)" data-i18n="symHealth">صحة</button>
+              <button type="button" class="sym-chip" data-sym="cloud" onclick="setSymbol('cloud',this)" data-i18n="symCloud">سحابة</button>
+              <button type="button" class="sym-chip" data-sym="rocket" onclick="setSymbol('rocket',this)" data-i18n="symRocket">صاروخ</button>
+              <button type="button" class="sym-chip" data-sym="shield" onclick="setSymbol('shield',this)" data-i18n="symShield">حماية</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="acc-btn" id="advAccBtn" onclick="toggleAcc('accAdv',this)"><span data-i18n="accAdvanced">إعدادات الحزمة والإصدار (Package ID & Version)</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div id="accAdv" class="acc-body">
+            <div class="row-2">
+              <div><label class="lbl" data-i18n="lblVerName">الإصدار (Version Name)</label><input type="text" id="verName" class="ltr" value="1.0.0" /></div>
+              <div><label class="lbl" data-i18n="lblVerCode">رقم البناء (Version Code)</label><input type="number" id="verCode" class="ltr" value="1" min="1" /></div>
+            </div>
+            <div class="row-2">
+              <div><label class="lbl" data-i18n="lblOrient">اتجاه الشاشة</label><div class="cselect-wrap" id="cs_orientation"></div></div>
+              <div><label class="lbl" data-i18n="lblPkgId">معرّف الحزمة (Package ID) *</label><input type="text" id="packageId" class="ltr" placeholder="com.company.myapp" /><div class="field-err-msg" id="err_packageId"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Native Splash Screen -->
+      <div class="card" id="cardSplash">
+        <button type="button" class="acc-btn" id="splashAccBtn" onclick="toggleAcc('accSplash',this)">
+          <span style="display:flex;align-items:center;gap:8px;"><span class="sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="3"/></svg></span><span data-i18n="accSplash">3. شاشة الإقلاع الأصلية (Zero White Flash)</span></span>
+          <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="accSplash" class="acc-body">
+          <div class="toggle-list">
+            <label class="toggle-item"><div><strong data-i18n="togSplashEnable">تفعيل شاشة الإقلاع عند التشغيل</strong><span data-i18n="togSplashDesc">عرض خلفية مخصصة مع منع الوميض الأبيض (webView.setBackgroundColor)</span></div><input type="checkbox" id="enableSplash" checked onchange="renderSplashMini();scheduleSaveState();" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togSplashLogo">إظهار أيقونة التطبيق في المنتصف</strong><span data-i18n="togSplashLogoDesc">تلاشي سلس للشعار فور جاهزية الصفحة</span></div><input type="checkbox" id="splashShowLogo" checked onchange="renderSplashMini();scheduleSaveState();" /></label>
+          </div>
+          <div class="splash-preview-box">
+            <div class="splash-mini" id="splashMiniBox"></div>
+            <div style="flex:1;min-width:0;">
+              <label class="lbl" style="margin-top:0;" data-i18n="lblSplashBg">لون خلفية شاشة الإقلاع و WebView</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="color-trigger-btn" onclick="openColorPicker('splash')">
+                  <span class="color-dot" id="splashColorDot" style="background:#070b14;"></span>
+                  <span id="splashHexLbl" class="ltr">#070b14</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setSplashColor(brandColor)" data-i18n="btnMatchBrand">مطابقة الهوية</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Native Android Capabilities + Notifications & Background Engine -->
+      <div class="card" id="cardNative">
+        <button type="button" class="acc-btn" id="nativeAccBtn" onclick="toggleAcc('accNativeModules',this)">
+          <span style="display:flex;align-items:center;gap:8px;"><span class="sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg></span><span data-i18n="secNative">4. قدرات أندرويد الأصلية والإشعارات والخلفية</span></span>
+          <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="accNativeModules" class="acc-body">
+          <div class="sub-engine-box" style="margin-top:0;margin-bottom:12px;">
+            <div class="sub-engine-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span data-i18n="secNotifBg">محرك الإشعارات والتشغيل الحقيقي في الخلفية</span>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-item"><div><strong data-i18n="togLocalNotifTitle">جسر الإشعارات الفورية والمجدولة (Notifications)</strong><span data-i18n="togLocalNotifDesc">NotificationCompat + AlarmManager مع طلب صلاحية Android 13+</span></div><input type="checkbox" id="enableLocalNotifs" checked /></label>
+              <label class="toggle-item"><div><strong data-i18n="togPersistBgTitle">وضع العمل الدائم في الخلفية (WakeLock + Battery)</strong><span data-i18n="togPersistBgDesc">ForegroundService + PARTIAL_WAKE_LOCK + استثناء توفير البطارية</span></div><input type="checkbox" id="enablePersistentBg" onchange="$('bgNotifConfigBox').style.display=this.checked?'block':'none';scheduleSaveState();" /></label>
+            </div>
+            <div id="bgNotifConfigBox" style="display:none;margin-top:8px;">
+              <div class="row-2">
+                <div><label class="lbl" data-i18n="lblBgNotifTitle">عنوان الإشعار المستمر</label><input type="text" id="bgNotifTitle" value="App Running in Background" /></div>
+                <div><label class="lbl" data-i18n="lblBgNotifText">نص الإشعار المستمر</label><input type="text" id="bgNotifText" value="Active tasks, timers & audio keep running" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item"><div><strong data-i18n="togBiometricTitle">قفل البصمة والوجه (Biometric App Lock)</strong><span data-i18n="togBiometricDesc">حماية التطبيق عند الفتح عبر androidx.biometric</span></div><input type="checkbox" id="enableBiometricLock" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togSmartCacheTitle">ذاكرة التخزين الذكية أوفلاين (Smart Web Cache)</strong><span data-i18n="togSmartCacheDesc">تفعيل LOAD_CACHE_ELSE_NETWORK تلقائياً عند انقطاع الاتصال</span></div><input type="checkbox" id="enableSmartCache" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togPtrTitle">السحب للتحديث (Pull-to-Refresh)</strong><span data-i18n="togPtrDesc">تحديث الصفحة بسحب الشاشة للأسفل عبر SwipeRefreshLayout</span></div><input type="checkbox" id="enablePullToRefresh" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togOfflineTitle">صفحة انقطاع الإنترنت المخصصة (offline.html)</strong><span data-i18n="togOfflineDesc">واجهة أنيقة باللغتين مع زر إعادة المحاولة عند انقطاع الشبكة</span></div><input type="checkbox" id="enableOfflinePage" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togWebPermsTitle">دعم الملفات والكاميرا والميكروفون والموقع</strong><span data-i18n="togWebPermsDesc">صلاحيات WebChromeClient كاملة + نوافذ التنبيه الأصلية</span></div><input type="checkbox" id="enableWebPerms" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togExtLinksTitle">فتح الروابط الخارجية في تطبيقات النظام</strong><span data-i18n="togExtLinksDesc">معالجة tel: و mailto: و whatsapp: والنطاقات الخارجية</span></div><input type="checkbox" id="enableExternalLinks" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togStatusBarTitle">تلوين شريط الحالة بلون التطبيق</strong><span data-i18n="togStatusBarDesc">تطبيق لون الهوية على StatusBar تلقائياً مع تباين ذكي</span></div><input type="checkbox" id="enableStatusBarColor" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togFlagSecureTitle">حماية المحتوى (FLAG_SECURE)</strong><span data-i18n="togFlagSecureDesc">منع التقاط لقطات الشاشة وتسجيل الفيديو داخل التطبيق</span></div><input type="checkbox" id="enableFlagSecure" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togFullscreenTitle">وضع ملء الشاشة (Fullscreen)</strong><span data-i18n="togFullscreenDesc">إخفاء شريط الحالة العلوي لتجربة ألعاب أو فيديو غامرة</span></div><input type="checkbox" id="fullScreen" onchange="updatePhoneChrome()" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togInternetTitle">صلاحية الإنترنت (INTERNET)</strong><span data-i18n="togInternetDesc">مفعّلة افتراضياً للاتصال بالويب والـ APIs</span></div><input type="checkbox" id="allowInternet" checked /></label>
+            <label class="toggle-item"><div><strong data-i18n="togMediaTitle">محرك الوسائط المحلي (youtubedl-android + FFmpeg)</strong><span data-i18n="togMediaDesc">استخراج وتحميل الفيديو والصوت محلياً عبر yt-dlp 0.18.1</span></div><input type="checkbox" id="enableMediaEngine" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togBgTitle">خدمة تحميل الملفات بالخلفية (Downloads Service)</strong><span data-i18n="togBgDesc">إشعار تقدم التنزيل وحفظ تلقائي في Downloads + المعرض</span></div><input type="checkbox" id="enableBgService" /></label>
+            <label class="toggle-item"><div><strong data-i18n="togAiTitle">الذكاء الاصطناعي المحلي (TensorFlow Lite 2.16.1)</strong><span data-i18n="togAiDesc">فحص الصوت والصورة محلياً على الجهاز بدون إنترنت</span></div><input type="checkbox" id="enableTflite" /></label>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" class="acc-btn" onclick="toggleAcc('accBridgeDoc',this)"><span data-i18n="accBridge">دليل دوال جسر AndroidBridge v25 في JavaScript</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div id="accBridgeDoc" class="acc-body"><div class="bridge-doc">AndroidBridge.showNotification(101,"Alert","Short msg","Expanded big text...")
+AndroidBridge.scheduleNotification(102,"Reminder","Time is up!",15)
+AndroidBridge.cancelNotification(102)
+AndroidBridge.startBackgroundMode("Music","Playing in background")
+AndroidBridge.stopBackgroundMode()
+AndroidBridge.vibrate(40)
+AndroidBridge.shareText("Title","Message")
+AndroidBridge.saveFile(dataUrl,"file.zip")
+AndroidBridge.extractMediaInfo(url,"cb_info")
+AndroidBridge.startMediaDownload(url,"best[ext=mp4]/mp4","Title","cb_dl")</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Signing, Cloud Builder & Export Dock -->
+      <div class="card" id="cardBuild">
+        <div class="sec-head"><div class="sec-title"><span class="sec-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span data-i18n="secBuildOptions">5. التوقيع وبناء التطبيق والتصدير</span></div></div>
+        <label class="lbl" data-i18n="lblBuildFormat">صيغة البناء المطلوبة (Build Format)</label>
+        <div class="cselect-wrap" id="cs_buildFormat"></div>
+        <div id="signingSection" style="display:none;margin-top:10px;">
+          <button type="button" class="acc-btn" onclick="toggleAcc('accKeystore',this)"><span data-i18n="accKeystore">إعدادات مفتاح التوقيع (Keystore — تلقائي إذا تُرك فارغاً)</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div id="accKeystore" class="acc-body">
+            <label class="lbl" data-i18n="lblKeystoreFile">ملف Keystore (.jks / .keystore) اختياري</label>
+            <input type="file" id="keystoreFile" accept=".jks,.keystore,.bks" class="icon-file-inp" />
+            <label class="lbl" data-i18n="lblKeystoreB64">أو Keystore Base64 (اختياري)</label>
+            <input type="text" id="keystoreBase64" class="ltr" placeholder="Base64 encoded .jks" />
+            <div class="row-3">
+              <div><label class="lbl" data-i18n="lblKsPass">كلمة مرور المتجر</label><input type="password" id="ksStorePass" class="ltr" value="apkstudio123" /></div>
+              <div><label class="lbl" data-i18n="lblKeyAlias">اسم المفتاح (Alias)</label><input type="text" id="ksKeyAlias" class="ltr" value="releasekey" /></div>
+              <div><label class="lbl" data-i18n="lblKeyPass">كلمة مرور المفتاح</label><input type="password" id="ksKeyPass" class="ltr" value="apkstudio123" /></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin:12px 0;">
+          <button type="button" class="acc-btn" id="cloudAccBtn" onclick="toggleAcc('accCloud',this)"><span id="cloudStatusLabel" style="display:flex;align-items:center;gap:7px;" data-i18n="accServer">إعدادات سحابة GitHub Actions</span><svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div id="accCloud" class="acc-body">
+            <div class="row-2">
+              <div><label class="lbl" data-i18n="lblUser">اسم المستخدم (GitHub Username) *</label><input type="text" id="ghUser" class="ltr" placeholder="username" /><div class="field-err-msg" id="err_ghUser"></div></div>
+              <div><label class="lbl" data-i18n="lblRepo">اسم المستودع (Repository) *</label><input type="text" id="ghRepo" class="ltr" placeholder="apk-builder" /><div class="field-err-msg" id="err_ghRepo"></div></div>
+            </div>
+            <label class="lbl" data-i18n="lblToken">مفتاح الربط (Classic Token: repo + workflow) *</label>
+            <input type="password" id="ghToken" class="ltr" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+            <div class="field-err-msg" id="err_ghToken"></div>
+            <div style="margin-top:10px;"><button type="button" class="btn btn-accent" id="setupBtn" onclick="verifyAndSaveGithub()" data-i18n="btnSaveServer">فحص الصلاحيات وحفظ الربط</button></div>
+            <div id="cloudStatus" class="msg-box"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-build" id="buildBtn" onclick="buildCloudApk()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span data-i18n="btnBuild">بناء APK / AAB سحابياً</span></button>
+        <div class="action-dock-grid">
+          <button type="button" class="btn btn-zip" id="exportZipBtn" onclick="exportLocalGradleZip()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="btnExportGradle">تصدير Gradle (.zip)</span></button>
+          <button type="button" class="btn btn-html" onclick="exportStandaloneHtml()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span data-i18n="btnBuildOfflineHtml">حفظ HTML مستقل</span></button>
+        </div>
+        <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+        <div id="buildStatus" class="msg-box"></div>
+        <div id="apkResultArea"></div>
+      </div>
+    </section>
+
+    <section id="panel-apps" class="view-panel">
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="sec-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><span data-i18n="secApps">تطبيقاتي المنشورة في GitHub Releases</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="fetchGithubApps()" data-i18n="btnRefreshApps">تحديث</button>
+        </div>
+        <div id="ghAppsList"><div style="font-size:13px;color:var(--muted);" data-i18n="appsPlaceholder">أدخل بيانات GitHub لعرض كل تطبيقاتك وتنزيل APK/AAB بنقرة واحدة.</div></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="panel-preview" class="view-panel">
+    <div class="phone-wrap">
+      <div class="preview-header">
+        <span class="preview-label" data-i18n="lblLivePreview">معاينة التطبيق الحية</span>
+        <div style="display:flex;gap:6px;"><button type="button" class="btn btn-ghost btn-sm" onclick="testSplashInPreview()">Splash</button><button type="button" class="btn btn-ghost btn-sm" onclick="updatePreview(true)" data-i18n="btnReloadPreview">↻ تحديث</button></div>
+      </div>
+      <div class="phone">
+        <div class="phone-cam"></div>
+        <div class="phone-statusbar" id="phoneStatusbar"><span>12:00</span><span>5G • 100%</span></div>
+        <div class="phone-screen" id="phoneScreen"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe><div class="splash-sim-overlay" id="splashSimOverlay"></div></div>
+        <div class="phone-bar"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-tab active" id="nav-studio" onclick="switchTab('studio')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span data-i18n="tabStudio">الاستوديو</span></button>
+  <button type="button" class="nav-tab" id="nav-preview" onclick="switchTab('preview')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span data-i18n="tabPreview">المعاينة</span></button>
+  <button type="button" class="nav-tab" id="nav-apps" onclick="switchTab('apps')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg><span data-i18n="tabApps">تطبيقاتي</span></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/search/search.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LS_STATE = 'apk_studio_pro_state_v25';
+const LS_GH = 'apk_studio_pro_gh_v25';
+const LS_LANG = 'apk_studio_ui_lang';
+const LS_THEME = 'apk_studio_manual_theme';
+const PRESET_COLORS = ['#6366f1','#10b981','#0ea5e9','#ec4899','#f59e0b','#8b5cf6','#ef4444','#14b8a6','#070b14','#0f172a'];
+const JAVA_KW = new Set(['abstract','assert','boolean','break','byte','case','catch','char','class','const','continue','default','do','double','else','enum','extends','final','finally','float','for','goto','if','implements','import','instanceof','int','interface','long','native','new','package','private','protected','public','return','short','static','strictfp','super','switch','synchronized','this','throw','throws','transient','try','void','volatile','while']);
+
+const I18N = {
+  ar: {
+    btnExpJson:'تصدير JSON', btnImpJson:'استيراد', btnResetShort:'إعادة ضبط المشروع', cpTitle:'منتقي الألوان الذكي', cpApply:'تطبيق اللون',
+    menuExpJson:'تصدير المشروع (.json)', menuImpJson:'استيراد مشروع (.json)', menuSaveHtml:'حفظ HTML المستقل',
+    menuThemeLight:'الوضع النهاري (Light)', menuThemeDark:'الوضع الليلي (Dark)',
+    tabStudio:'الاستوديو', tabApps:'تطبيقاتي السحابية', tabPreview:'المعاينة', newApp:'+ تطبيق جديد',
+    secContent:'1. المحتوى والقوالب ومحرر الكود *',
+    langHtml:'صفحة ويب كاملة', langJs:'تطبيق برمجي', langPy:'بايثون حي', langMd:'كتاب ومقالات', langZip:'موقع كامل',
+    langDemoTitle:'سوق القوالب', langDemo:'5 قوالب جاهزة',
+    tplStarter:'1. التطبيق الذكي الحديث', tplStarterDesc:'واجهة بداية متجاوبة مع تبديل السمة',
+    tplBridge:'2. مختبر الجسر v25 (إشعارات & الخلفية)', tplBridgeDesc:'اختبار الإشعارات المجدولة والاهتزاز والوسائط',
+    tplStore:'3. متجر إلكتروني مع سلة مشتريات', tplStoreDesc:'سلة كاملة محفوظة في LocalStorage',
+    tplTasbeeh:'4. مسبحة / عداد عادات بالاهتزاز', tplTasbeehDesc:'عداد مستمر مع Haptics عبر AndroidBridge',
+    tplNews:'5. قارئ أخبار / API يعمل بدون إنترنت', tplNewsDesc:'جلب من API مع تخزين مؤقت تلقائي Offline-First',
+    btnToggleEditor:'محرر CodeMirror 5 الاحترافي',
+    secIdentity:'2. هوية التطبيق والأيقونة الذكية', lblAppName:'اسم التطبيق *', phAppName:'مثال: تطبيقي الذكي 🚀',
+    lblIconUpload:'أيقونة التطبيق (ضغط تلقائي 512×512 PNG)', btnRemoveIcon:'إزالة الصورة',
+    accIconCustomize:'تخصيص الأيقونة والتدرجات (16 رمزاً)', lblGradStyle:'نمط التدرج اللوني',
+    symLetter:'حرف/إيموجي', symSpark:'ذكي', symCode:'كود', symCheck:'مهام', symBag:'متجر', symBook:'كتاب',
+    symTasbeeh:'تسبيح', symVideo:'فيديو', symMusic:'صوت', symGame:'ألعاب', symChat:'دردشة', symTools:'أدوات',
+    symHealth:'صحة', symCloud:'سحابة', symRocket:'صاروخ', symShield:'حماية',
+    accAdvanced:'إعدادات الحزمة والإصدار (Package ID & Version)', lblVerName:'الإصدار (Version Name)', lblVerCode:'رقم البناء (Version Code)',
+    lblOrient:'اتجاه الشاشة', lblPkgId:'معرّف الحزمة (Package ID) *',
+    accSplash:'3. شاشة الإقلاع الأصلية (Zero White Flash)',
+    togSplashEnable:'تفعيل شاشة الإقلاع عند التشغيل', togSplashDesc:'عرض خلفية مخصصة مع منع الوميض الأبيض (webView.setBackgroundColor)',
+    togSplashLogo:'إظهار أيقونة التطبيق في المنتصف', togSplashLogoDesc:'تلاشي سلس للشعار فور جاهزية الصفحة',
+    lblSplashBg:'لون خلفية شاشة الإقلاع و WebView', btnMatchBrand:'مطابقة الهوية',
+    secNative:'4. قدرات أندرويد الأصلية والإشعارات والخلفية',
+    secNotifBg:'محرك الإشعارات والتشغيل الحقيقي في الخلفية',
+    togLocalNotifTitle:'جسر الإشعارات الفورية والمجدولة (Notifications)', togLocalNotifDesc:'NotificationCompat + AlarmManager مع طلب صلاحية Android 13+',
+    togPersistBgTitle:'وضع العمل الدائم في الخلفية (WakeLock + Battery)', togPersistBgDesc:'ForegroundService + PARTIAL_WAKE_LOCK + استثناء توفير البطارية',
+    lblBgNotifTitle:'عنوان الإشعار المستمر', lblBgNotifText:'نص الإشعار المستمر',
+    togBiometricTitle:'قفل البصمة والوجه (Biometric App Lock)', togBiometricDesc:'حماية التطبيق عند الفتح عبر androidx.biometric',
+    togSmartCacheTitle:'ذاكرة التخزين الذكية أوفلاين (Smart Web Cache)', togSmartCacheDesc:'تفعيل LOAD_CACHE_ELSE_NETWORK تلقائياً عند انقطاع الاتصال',
+    togPtrTitle:'السحب للتحديث (Pull-to-Refresh)', togPtrDesc:'تحديث الصفحة بسحب الشاشة للأسفل عبر SwipeRefreshLayout',
+    togOfflineTitle:'صفحة انقطاع الإنترنت المخصصة (offline.html)', togOfflineDesc:'واجهة أنيقة باللغتين مع زر إعادة المحاولة عند انقطاع الشبكة',
+    togWebPermsTitle:'دعم الملفات والكاميرا والميكروفون والموقع', togWebPermsDesc:'صلاحيات WebChromeClient كاملة + نوافذ التنبيه الأصلية',
+    togExtLinksTitle:'فتح الروابط الخارجية في تطبيقات النظام', togExtLinksDesc:'معالجة tel: و mailto: و whatsapp: والنطاقات الخارجية',
+    togStatusBarTitle:'تلوين شريط الحالة بلون التطبيق', togStatusBarDesc:'تطبيق لون الهوية على StatusBar تلقائياً مع تباين ذكي',
+    togFlagSecureTitle:'حماية المحتوى (FLAG_SECURE)', togFlagSecureDesc:'منع التقاط لقطات الشاشة وتسجيل الفيديو داخل التطبيق',
+    togFullscreenTitle:'وضع ملء الشاشة (Fullscreen)', togFullscreenDesc:'إخفاء شريط الحالة العلوي لتجربة ألعاب أو فيديو غامرة',
+    togInternetTitle:'صلاحية الإنترنت (INTERNET)', togInternetDesc:'مفعّلة افتراضياً للاتصال بالويب والـ APIs',
+    togMediaTitle:'محرك الوسائط المحلي (youtubedl-android + FFmpeg)', togMediaDesc:'استخراج وتحميل الفيديو والصوت محلياً عبر yt-dlp 0.18.1',
+    togBgTitle:'خدمة تحميل الملفات بالخلفية (Downloads Service)', togBgDesc:'إشعار تقدم التنزيل وحفظ تلقائي في Downloads + المعرض',
+    togAiTitle:'الذكاء الاصطناعي المحلي (TensorFlow Lite 2.16.1)', togAiDesc:'فحص الصوت والصورة محلياً على الجهاز بدون إنترنت',
+    accBridge:'دليل دوال جسر AndroidBridge v25 في JavaScript',
+    secBuildOptions:'5. التوقيع وبناء التطبيق والتصدير', lblBuildFormat:'صيغة البناء المطلوبة (Build Format)',
+    accKeystore:'إعدادات مفتاح التوقيع (Keystore — تلقائي إذا تُرك فارغاً)',
+    lblKeystoreFile:'ملف Keystore (.jks / .keystore) اختياري', lblKeystoreB64:'أو Keystore Base64 (اختياري)',
+    lblKsPass:'كلمة مرور المتجر', lblKeyAlias:'اسم المفتاح (Alias)', lblKeyPass:'كلمة مرور المفتاح',
+    accServer:'إعدادات سحابة GitHub Actions', lblUser:'اسم المستخدم (GitHub Username) *', lblRepo:'اسم المستودع (Repository) *',
+    lblToken:'مفتاح الربط (Classic Token: repo + workflow) *', btnSaveServer:'فحص الصلاحيات وحفظ الربط',
+    btnBuild:'بناء APK / AAB سحابياً', btnExportGradle:'تصدير Gradle (.zip)', btnBuildOfflineHtml:'حفظ HTML مستقل',
+    secApps:'تطبيقاتي المنشورة في GitHub Releases', btnRefreshApps:'تحديث',
+    appsPlaceholder:'أدخل بيانات GitHub لعرض كل تطبيقاتك وتنزيل APK/AAB بنقرة واحدة.',
+    lblLivePreview:'معاينة التطبيق الحية', btnReloadPreview:'↻ تحديث',
+    dropHtml:'ارفع ملف HTML أو التقطه من الجهاز', dropJs:'ارفع ملف JavaScript (.js)', dropPy:'ارفع ملف Python (.py)',
+    dropMd:'ارفع ملف Markdown (.md / .txt)', dropZip:'ارفع ملف ZIP لمشروع ويب (index.html)',
+    errRequired:'هذا الحقل مطلوب ولا يمكن تركه فارغاً.',
+    errPkg:'صيغة Package ID غير صالحة (مثال: com.studio.myapp).',
+    errCodeMissing:'يرجى كتابة الكود أو اختيار قالب قبل البناء.',
+    errZipMissing:'يرجى رفع ملف ZIP يحتوي على index.html.',
+    errDart:'كود Flutter/Dart لا يعمل داخل WebView؛ يرجى استخدام HTML/JS/Python/Markdown/ZIP.',
+    errTokenScopes:'المفتاح يفتقد صلاحيات repo أو workflow. أنشئ Classic Token بالصلاحيتين.',
+    toastZipReady:'تم تصدير مشروع Gradle بنجاح!', toastHtmlSaved:'تم تنزيل ملف HTML المستقل', toastReset:'تمت إعادة ضبط المشروع',
+    toastJsonExported:'تم تصدير نسخة المشروع JSON!', toastJsonImported:'تم استيراد المشروع بنجاح!', toastJsonBad:'ملف JSON غير صالح.'
+  },
+  en: {
+    btnExpJson:'Export', btnImpJson:'Import', btnResetShort:'Reset Project', cpTitle:'Smart Color Picker', cpApply:'Apply Color',
+    menuExpJson:'Export Project (.json)', menuImpJson:'Import Project (.json)', menuSaveHtml:'Save Standalone HTML',
+    menuThemeLight:'Light Mode', menuThemeDark:'Dark Mode',
+    tabStudio:'Studio', tabApps:'Cloud Apps', tabPreview:'Preview', newApp:'+ New App',
+    secContent:'1. Source Content, Templates & Code Editor *',
+    langHtml:'Full Web Page', langJs:'JS Mini-App', langPy:'Live Python 3', langMd:'Book & Docs', langZip:'Full Website',
+    langDemoTitle:'Templates', langDemo:'5 Starter Apps',
+    tplStarter:'1. Smart Modern App', tplStarterDesc:'Responsive starter card UI with theme toggle',
+    tplBridge:'2. Native Bridge Lab v25 (Notifs & Bg)', tplBridgeDesc:'Test local/scheduled notifications, WakeLock & media',
+    tplStore:'3. E-Commerce Store & Cart', tplStoreDesc:'Full catalog and cart persisted in LocalStorage',
+    tplTasbeeh:'4. Tasbeeh / Habit Counter', tplTasbeehDesc:'Persistent counter with AndroidBridge.vibrate()',
+    tplNews:'5. Offline-First API Reader', tplNewsDesc:'Live API fetch with automatic offline cache fallback',
+    btnToggleEditor:'CodeMirror 5 Pro Editor',
+    secIdentity:'2. App Identity & Smart Icon', lblAppName:'App Name *', phAppName:'e.g. My Smart App 🚀',
+    lblIconUpload:'App Icon (Auto-compressed 512×512 PNG)', btnRemoveIcon:'Remove Image',
+    accIconCustomize:'Customize Icon & Gradients (16 Symbols)', lblGradStyle:'Gradient Style',
+    symLetter:'Letter/Emoji', symSpark:'Smart', symCode:'Code', symCheck:'Tasks', symBag:'Store', symBook:'Book',
+    symTasbeeh:'Tasbeeh', symVideo:'Video', symMusic:'Audio', symGame:'Games', symChat:'Chat', symTools:'Tools',
+    symHealth:'Health', symCloud:'Cloud', symRocket:'Rocket', symShield:'Shield',
+    accAdvanced:'Package ID & Versioning', lblVerName:'Version Name', lblVerCode:'Version Code',
+    lblOrient:'Screen Orientation', lblPkgId:'Package ID *',
+    accSplash:'3. Native Splash Screen (Zero White Flash)',
+    togSplashEnable:'Enable Native Splash Screen on Launch', togSplashDesc:'Custom splash & webView.setBackgroundColor zero white flash',
+    togSplashLogo:'Show App Icon in Center', togSplashLogoDesc:'Smooth fade-out transition once page is ready',
+    lblSplashBg:'Splash & WebView Background Color', btnMatchBrand:'Match Brand',
+    secNative:'4. Native Android, Notifications & Background Engine',
+    secNotifBg:'Notifications & True Background Execution Engine',
+    togLocalNotifTitle:'Local & Scheduled Notifications Bridge', togLocalNotifDesc:'NotificationCompat + AlarmManager & Android 13+ permission',
+    togPersistBgTitle:'Persistent Background Mode (WakeLock + Battery)', togPersistBgDesc:'ForegroundService + PARTIAL_WAKE_LOCK + Battery optimization prompt',
+    lblBgNotifTitle:'Ongoing Notification Title', lblBgNotifText:'Ongoing Notification Text',
+    togBiometricTitle:'Biometric App Lock (Fingerprint / Face)', togBiometricDesc:'Protect app launch via androidx.biometric',
+    togSmartCacheTitle:'Smart Offline Web Cache', togSmartCacheDesc:'Auto LOAD_CACHE_ELSE_NETWORK fallback when offline',
+    togPtrTitle:'Pull-to-Refresh (SwipeRefreshLayout)', togPtrDesc:'Swipe down inside the app to reload content cleanly',
+    togOfflineTitle:'Custom Offline Fallback (offline.html)', togOfflineDesc:'Branded bilingual offline page with instant Retry button',
+    togWebPermsTitle:'Camera, Mic, Location & File Uploads', togWebPermsDesc:'Full WebChromeClient permissions & native JS dialogs',
+    togExtLinksTitle:'Open External Schemes & Domains', togExtLinksDesc:'Route tel:, mailto:, whatsapp:, and external links to system',
+    togStatusBarTitle:'Match Status Bar to Brand Color', togStatusBarDesc:'Auto luminance-aware status bar icon contrast',
+    togFlagSecureTitle:'Content Protection (FLAG_SECURE)', togFlagSecureDesc:'Block screenshots and screen recording inside the app',
+    togFullscreenTitle:'Fullscreen Mode', togFullscreenDesc:'Hide Android status bar for immersive media or games',
+    togInternetTitle:'Internet Permission (INTERNET)', togInternetDesc:'Enabled by default for web and API calls',
+    togMediaTitle:'Local Media Engine (youtubedl-android + FFmpeg)', togMediaDesc:'Extract & download video/audio locally via yt-dlp 0.18.1',
+    togBgTitle:'Background Downloads Service', togBgDesc:'Progress notification & automatic save to Downloads',
+    togAiTitle:'On-Device AI Engine (TensorFlow Lite 2.16.1)', togAiDesc:'Offline audio & image moderation directly on device',
+    accBridge:'AndroidBridge v25 JavaScript API Reference',
+    secBuildOptions:'5. Signing, Build Format & Export', lblBuildFormat:'Target Build Format',
+    accKeystore:'Release Keystore Config (auto-generated if empty)',
+    lblKeystoreFile:'Keystore File (.jks / .keystore) optional', lblKeystoreB64:'Or Keystore Base64 (optional)',
+    lblKsPass:'Store Password', lblKeyAlias:'Key Alias', lblKeyPass:'Key Password',
+    accServer:'GitHub Actions Cloud Builder', lblUser:'GitHub Username *', lblRepo:'Repository Name *',
+    lblToken:'Classic PAT Token (repo + workflow) *', btnSaveServer:'Verify Scopes & Save',
+    btnBuild:'Build APK / AAB in Cloud', btnExportGradle:'Export Gradle (.zip)', btnBuildOfflineHtml:'Save Offline HTML',
+    secApps:'Published Cloud Apps (GitHub Releases)', btnRefreshApps:'Refresh',
+    appsPlaceholder:'Enter GitHub credentials to list your cloud apps and download APK/AAB builds.',
+    lblLivePreview:'Live App Preview', btnReloadPreview:'↻ Reload',
+    dropHtml:'Upload an HTML file from your device', dropJs:'Upload a JavaScript (.js) file', dropPy:'Upload a Python (.py) file',
+    dropMd:'Upload a Markdown (.md / .txt) file', dropZip:'Upload a Website ZIP archive (index.html)',
+    errRequired:'This field is required.',
+    errPkg:'Invalid Package ID (example: com.studio.myapp).',
+    errCodeMissing:'Please enter code or choose a template before building.',
+    errZipMissing:'Please upload a ZIP archive containing index.html.',
+    errDart:'Flutter/Dart code is unsupported in WebView; use HTML/JS/Python/Markdown/ZIP.',
+    errTokenScopes:'Token lacks repo or workflow scope. Create a Classic Token with both.',
+    toastZipReady:'Gradle project ZIP exported!', toastHtmlSaved:'Standalone HTML downloaded', toastReset:'Project reset',
+    toastJsonExported:'JSON project backup exported!', toastJsonImported:'Project imported from JSON!', toastJsonBad:'Invalid project JSON file.'
+  }
+};
+
+const CUSTOM_SELECT_DEFS = {
+  gradStyle: {
+    containerId: 'cs_gradStyle', value: 'diagonal',
+    options: [
+      { value:'diagonal', ar:'تدرج قطري احترافي', en:'Diagonal Gradient' },
+      { value:'radial', ar:'إضاءة دائرية مركزية', en:'Radial Spotlight' },
+      { value:'mesh', ar:'تدرج زجاجي ثلاثي الأبعاد', en:'3D Mesh Glass' },
+      { value:'solid', ar:'لون مسطّح نقي', en:'Clean Solid Fill' }
+    ],
+    onChange: v => { gradStyle = v; updateIconUI(); scheduleSaveState(); }
+  },
+  orientation: {
+    containerId: 'cs_orientation', value: 'portrait',
+    options: [
+      { value:'portrait', ar:'عمودي (Portrait)', en:'Portrait' },
+      { value:'landscape', ar:'أفقي (Landscape)', en:'Landscape' },
+      { value:'sensor', ar:'تلقائي (Auto Rotate)', en:'Auto Rotate' }
+    ],
+    onChange: v => { orientationVal = v; scheduleSaveState(); }
+  },
+  buildFormat: {
+    containerId: 'cs_buildFormat', value: 'debug',
+    options: [
+      { value:'debug', ar:'Debug APK (تجريبي — تثبيت فوري بدون Keystore)', en:'Debug APK (Instant install, debug signed)' },
+      { value:'release_apk', ar:'Release APK (نهائي — موقع ومضغوط R8 للنشر المباشر)', en:'Release APK (Signed & R8 shrunk)' },
+      { value:'release_aab', ar:'Release AAB (حزمة Google Play الرسمية الموقعة)', en:'Release AAB (Signed Google Play Bundle)' }
+    ],
+    onChange: v => { buildFormatVal = v; $('signingSection').style.display=(v==='debug')?'none':'block'; scheduleSaveState(); }
+  }
+};
+
+const TEMPLATES = {
+starter: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    :root{--bg:#0b1120;--card:#131c31;--txt:#f8fafc;--mut:#94a3b8;--acc:#6366f1}
+    body.light{--bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--mut:#64748b}
+    body{margin:0;padding:18px;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;transition:.25s}
+    .hero{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:20px;border-radius:18px;box-shadow:0 12px 26px rgba(99,102,241,.35)}
+    .card{background:var(--card);border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:16px;margin-top:14px}
+    button{width:100%;margin-top:10px;padding:12px;border:none;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h2 style="margin:0 0 6px;">مرحباً بك في تطبيقي الذكي</h2>
+    <p style="margin:0;opacity:.9;font-size:13px;">تطبيق ويب متجاوب يعمل أوفلاين بدون أي وميض أبيض عند التشغيل</p>
+  </div>
+  <div class="card">
+    <strong style="display:block;margin-bottom:6px;">تخصيص المظهر والتفاعل</strong>
+    <span style="font-size:13px;color:var(--mut);">اضغط للتبديل أو اختبار الجسر الأصلي</span>
+    <button onclick="document.body.classList.toggle('light')">تبديل الوضع الليلي / النهاري</button>
+    <button style="background:#10b981;" onclick="if(window.AndroidBridge){AndroidBridge.vibrate(40);AndroidBridge.showNotification(1,'Studio v25','تم تشغيل التفاعل بنجاح','رسالة ممتدة من تطبيقك الذكي!');}console.log('Haptic + Notification OK')">اختبار الاهتزاز + الإشعار الفوري</button>
+  </div>
+</body>
+</html>`,
+
+bridge: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    body{margin:0;padding:16px;background:#090d16;color:#f8fafc;font-family:system-ui,sans-serif}
+    .card{background:#111827;border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:14px;margin-bottom:12px}
+    input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:8px 0}
+    button{width:100%;padding:10px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-weight:700;margin-top:6px;cursor:pointer}
+    pre{background:#020617;padding:10px;border-radius:10px;font-size:11px;overflow:auto;color:#34d399;direction:ltr}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 style="margin:0 0 6px;">مختبر AndroidBridge v25</h3>
+    <button onclick="testCaps()">فحص القدرات المفعّلة</button>
+    <button style="background:#10b981;" onclick="sendNow()">إشعار فوري (BigText)</button>
+    <button style="background:#8b5cf6;" onclick="schedule10()">جدولة إشعار بعد 10 ثوانٍ</button>
+    <button style="background:#0ea5e9;" onclick="toggleBg(true)">تشغيل خدمة الخلفية + WakeLock</button>
+    <button style="background:#334155;" onclick="testBlobDownload()">اختبار تحميل Blob</button>
+    <pre id="out">{ جاهز للفحص }</pre>
+  </div>
+  <div class="card">
+    <h4 style="margin:0 0 4px;">yt-dlp Extractor Test</h4>
+    <input id="u" placeholder="https://example.com/video" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+    <button style="background:#f59e0b;" onclick="runYtdlp()">جلب معلومات الفيديو</button>
+  </div>
+  <script>
+    function testCaps(){
+      var res = window.AndroidBridge ? AndroidBridge.getCapabilities() : JSON.stringify({mode:'Browser Preview',version:'v25',notifications:true,wakeLock:true});
+      document.getElementById('out').textContent = res;
+    }
+    function sendNow(){
+      if(window.AndroidBridge && AndroidBridge.showNotification) AndroidBridge.showNotification(101,'تذكير فوري','رسالة سريعة','هذا نص تفصيلي ممتد يظهر عند توسيع الإشعار داخل نظام أندرويد.');
+      else console.log('Preview: showNotification(101) triggered');
+    }
+    function schedule10(){
+      if(window.AndroidBridge && AndroidBridge.scheduleNotification) AndroidBridge.scheduleNotification(102,'منبه مجدول','مرت 10 ثوانٍ بنجاح!',10);
+      else console.log('Preview: scheduleNotification(102, 10s) triggered');
+    }
+    function toggleBg(on){
+      if(window.AndroidBridge && AndroidBridge.startBackgroundMode) AndroidBridge.startBackgroundMode('العمل بالخلفية','المؤقت والخدمات تعمل بأمان');
+      else console.log('Preview: Background WakeLock service triggered');
+    }
+    function runYtdlp(){
+      window.cb_info = function(r){ document.getElementById('out').textContent = JSON.stringify(r,null,2); };
+      if(window.AndroidBridge && AndroidBridge.extractMediaInfo) AndroidBridge.extractMediaInfo(document.getElementById('u').value,'cb_info');
+      else document.getElementById('out').textContent = 'فعّل خيار youtubedl-android قبل بناء APK.';
+    }
+    function testBlobDownload(){
+      var b = new Blob(['APK Studio Pro v25 Export Test\\n'+new Date().toISOString()], {type:'text/plain'});
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'studio-v25.txt'; a.click();
+    }
+  <\/script>
+</body>
+</html>`,
+
+store: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    body{margin:0;padding:14px;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;padding-bottom:76px}
+    .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .item{background:#1e293b;border-radius:14px;padding:10px;border:1px solid rgba(148,163,184,.18)}
+    .pic{height:76px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#ec4899);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px}
+    button{width:100%;padding:8px;border:none;border-radius:9px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}
+    .cartbar{position:fixed;bottom:10px;left:12px;right:12px;background:#6366f1;color:#fff;padding:12px 16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  </style>
+</head>
+<body>
+  <div class="hdr"><h3 style="margin:0;">متجر النخبة</h3><button style="width:auto;margin:0;background:#334155;" onclick="cart=[];save()">إفراغ</button></div>
+  <div class="grid" id="items"></div>
+  <div class="cartbar"><span id="ct">السلة: 0 منتجات</span><span id="tot">$0</span></div>
+  <script>
+    var PRODS=[{id:1,n:'ساعة ذكية Pro',p:129,i:'⌚'},{id:2,n:'سماعة لاسلكية',p:79,i:'🎧'},{id:3,n:'نظارة واقع معزز',p:249,i:'🕶️'},{id:4,n:'شاحن فائق 65W',p:39,i:'⚡'}];
+    var cart=JSON.parse(localStorage.getItem('demo_cart_v25')||'[]');
+    function add(id){cart.push(PRODS.find(x=>x.id===id));if(window.AndroidBridge)AndroidBridge.vibrate(25);save();}
+    function save(){localStorage.setItem('demo_cart_v25',JSON.stringify(cart));render();}
+    function render(){
+      document.getElementById('items').innerHTML=PRODS.map(x=>'<div class="item"><div class="pic">'+x.i+'</div><div style="font-weight:700;font-size:13px;">'+x.n+'</div><div style="color:#34d399;font-size:12px;">$'+x.p+'</div><button onclick="add('+x.id+')">+ أضف للسلة</button></div>').join('');
+      document.getElementById('ct').textContent='السلة: '+cart.length;
+      document.getElementById('tot').textContent='$'+cart.reduce((s,x)=>s+x.p,0);
+    }
+    render();
+  <\/script>
+</body>
+</html>`,
+
+tasbeeh: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at top,#064e3b,#020617);color:#f8fafc;font-family:system-ui,sans-serif;text-align:center}
+    .ring{width:190px;height:190px;border-radius:50%;border:6px solid #10b981;background:rgba(16,185,129,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;font-weight:900;cursor:pointer;user-select:none;box-shadow:0 0 40px rgba(16,185,129,.25)}
+    .ring:active{transform:scale(.95)}
+    .reset{margin-top:20px;padding:9px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h3 style="margin-bottom:18px;color:#6ee7b7;">سبحان الله وبحمده</h3>
+  <div class="ring" onclick="inc()"><span id="cnt">0</span><small style="font-size:12px;color:#a7f3d0;font-weight:600;">اضغط للتسبيح</small></div>
+  <button class="reset" onclick="n=0;localStorage.setItem('tasbeeh_v25',0);document.getElementById('cnt').textContent=0;">تصفير العداد</button>
+  <script>
+    var n=Number(localStorage.getItem('tasbeeh_v25')||0); document.getElementById('cnt').textContent=n;
+    function inc(){ n++; localStorage.setItem('tasbeeh_v25',n); document.getElementById('cnt').textContent=n; if(window.AndroidBridge)AndroidBridge.vibrate(30); }
+  <\/script>
+</body>
+</html>`,
+
+news: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <style>
+    body{margin:0;padding:16px;background:#0b1120;color:#f8fafc;font-family:system-ui,sans-serif}
+    .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .pill{font-size:11px;padding:4px 9px;border-radius:99px;background:rgba(16,185,129,.18);color:#34d399}
+    .post{background:#131c31;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:12px;margin-bottom:10px}
+    button{padding:8px 14px;border-radius:10px;border:none;background:#6366f1;color:#fff;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="bar"><h3 style="margin:0;">قارئ الأخبار</h3><span class="pill" id="st">جاهز</span></div>
+  <button onclick="loadNews()">تحديث المحتوى</button>
+  <div id="feed" style="margin-top:12px;"></div>
+  <script>
+    async function loadNews(){
+      var st=document.getElementById('st'), feed=document.getElementById('feed');
+      try{
+        st.textContent='جاري الجلب...';
+        var r=await fetch('https://jsonplaceholder.typicode.com/posts?_limit=4');
+        var data=await r.json();
+        localStorage.setItem('offline_news_v25',JSON.stringify(data));
+        st.textContent='متصل (Live)';
+        render(data);
+      }catch(e){
+        var cached=JSON.parse(localStorage.getItem('offline_news_v25')||'[]');
+        st.textContent='وضع أوفلاين';
+        render(cached.length?cached:[{title:'لا يوجد اتصال حالياً',body:'سيظهر المحتوى المخزن تلقائياً عند العودة للعمل.'}]);
+      }
+    }
+    function render(arr){
+      document.getElementById('feed').innerHTML=arr.map(x=>'<div class="post"><strong style="display:block;font-size:13.5px;margin-bottom:4px;">'+x.title+'</strong><span style="font-size:12px;color:#94a3b8;">'+x.body+'</span></div>').join('');
+    }
+    loadNews();
+  <\/script>
+</body>
+</html>`
+};
+
+const DEFAULT_SNIPPETS = {
+  html: TEMPLATES.starter,
+  js: `const app = document.getElementById('app');\napp.innerHTML = '<div style="padding:20px;font-family:sans-serif"><h2>JavaScript App 🚀</h2><button id="b" style="padding:10px 18px;border:none;border-radius:10px;background:#6366f1;color:#fff;font-weight:700">Tap Counter: <span id="c">0</span></button></div>';\nlet n = 0;\ndocument.getElementById('b').onclick = () => { n++; document.getElementById('c').textContent = n; if(window.AndroidBridge) AndroidBridge.vibrate(25); console.log('Tap #'+n); };`,
+  py: `import datetime\nprint("Hello from Python 3 on Android!")\nprint("Time:", datetime.datetime.now().strftime("%H:%M:%S"))\nfor i in range(1, 5):\n    print(f"Step {i}: Ready to package")`,
+  md: `# كتابي وتوثيقي الذكي\n\nمرحباً بك في تطبيق **Markdown** المدمج!\n\n- يعمل أوفلاين بالكامل\n- يدعم اللغة العربية من اليمين لليسار\n- متوافق مع أندرويد و iOS`
+};
+
+let uiLang = localStorage.getItem(LS_LANG) === 'en' ? 'en' : 'ar';
+let currentAppId = 'app_' + Date.now();
+let brandColor = '#6366f1';
+let splashColor = '#070b14';
+let selectedSymbol = 'letter';
+let gradStyle = 'diagonal';
+let orientationVal = 'portrait';
+let buildFormatVal = 'debug';
+let uploadedIconDataUrl = null;
+let sourceLang = 'html';
+let activeTemplateKey = 'starter';
+let zipAssets = null;
+let zipEntryHtml = 'index.html';
+let cmEditor = null;
+let cmWrap = true;
+let editorOpen = true;
+let consoleCount = 0;
+let previewTimer = null;
+let saveTimer = null;
+
+/* Custom Glassmorphic Color Picker State */
+let cpTarget = 'brand';
+let cpH = 238, cpS = 0.74, cpV = 0.95;
+let cpDragging = false;
+
+function escXml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function safeSlug(s){ return String(s||'').replace(/[^a-zA-Z0-9._-]/g,'').replace(/^[._-]+/,'') || 'app'; }
+function u8ToB64(u8){ let s=''; const c=0x8000; for(let i=0;i<u8.length;i+=c) s+=String.fromCharCode.apply(null,u8.subarray(i,i+c)); return btoa(s); }
+function showToast(msg){
+  const wrap = $('toastWrap'); if(!wrap) return;
+  const el = document.createElement('div'); el.className='toast-item'; el.textContent=msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),260); }, 2600);
+}
+function setMsg(id, text, cls){
+  const el=$(id); if(!el) return;
+  el.textContent=text; el.className='msg-box'+(cls?' '+cls:''); el.style.display=text?'block':'none';
+}
+
+/* HSV <-> HEX Utilities & Glassmorphic Color Picker Modal */
+function hexToHsv(hex){
+  let hStr = String(hex||'').replace('#','');
+  if(hStr.length===3) hStr = hStr[0]+hStr[0]+hStr[1]+hStr[1]+hStr[2]+hStr[2];
+  const n = parseInt(hStr,16); if(isNaN(n)) return {h:238,s:0.74,v:0.95};
+  const r=((n>>16)&255)/255, g=((n>>8)&255)/255, b=(n&255)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+  let h=0;
+  if(d!==0){
+    if(max===r) h=60*(((g-b)/d)%6);
+    else if(max===g) h=60*((b-r)/d+2);
+    else h=60*((r-g)/d+4);
+  }
+  if(h<0) h+=360;
+  return { h:Math.round(h), s:max===0?0:d/max, v:max };
+}
+function hsvToHex(h,s,v){
+  const c=v*s, x=c*(1-Math.abs(((h/60)%2)-1)), m=v-c;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else{r=c;b=x;}
+  const toH=val=>Math.round((val+m)*255).toString(16).padStart(2,'0');
+  return '#'+toH(r)+toH(g)+toH(b);
+}
+function drawCpCanvas(){
+  const cv = $('cpSvCanvas'); if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const w=cv.width, h=cv.height;
+  ctx.fillStyle = `hsl(${cpH}, 100%, 50%)`;
+  ctx.fillRect(0,0,w,h);
+  const wg = ctx.createLinearGradient(0,0,w,0);
+  wg.addColorStop(0,'rgba(255,255,255,1)'); wg.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = wg; ctx.fillRect(0,0,w,h);
+  const bg = ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'rgba(0,0,0,0)'); bg.addColorStop(1,'rgba(0,0,0,1)');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+  const hex = hsvToHex(cpH, cpS, cpV);
+  $('cpCursor').style.left = (cpS*100)+'%';
+  $('cpCursor').style.top = ((1-cpV)*100)+'%';
+  $('cpLiveSwatch').style.background = hex;
+  if(document.activeElement !== $('cpHexInput')) $('cpHexInput').value = hex;
+}
+function openColorPicker(target){
+  cpTarget = target;
+  const curHex = target==='splash' ? splashColor : brandColor;
+  const hsv = hexToHsv(curHex);
+  cpH=hsv.h; cpS=hsv.s; cpV=hsv.v;
+  $('cpHueSlider').value = cpH;
+  $('cpHexInput').value = curHex;
+  const wrap = $('cpModalPresets');
+  wrap.innerHTML = PRESET_COLORS.slice(0,9).map(c=>`<div class="swatch" style="background:${c}" onclick="pickCpPreset('${c}')"></div>`).join('');
+  drawCpCanvas();
+  $('colorPickerBackdrop').classList.add('open');
+}
+function closeColorPicker(){ $('colorPickerBackdrop').classList.remove('open'); }
+function onCpHueInput(val){ cpH = Number(val)||0; drawCpCanvas(); }
+function onCpHexTyped(val){
+  if(/^#[0-9a-fA-F]{6}$/.test(val)){
+    const hsv = hexToHsv(val);
+    cpH=hsv.h; cpS=hsv.s; cpV=hsv.v;
+    $('cpHueSlider').value = cpH;
+    drawCpCanvas();
+  }
+}
+function pickCpPreset(hex){ onCpHexTyped(hex); $('cpHexInput').value=hex; }
+function copyCpHex(){ navigator.clipboard?.writeText($('cpHexInput').value).then(()=>showToast('Copied '+$('cpHexInput').value)); }
+async function pasteCpHex(){ try{ const t=(await navigator.clipboard.readText()).trim(); if(/^#[0-9a-fA-F]{6}$/.test(t)) pickCpPreset(t); }catch(e){} }
+function applyColorPicker(){
+  const hex = hsvToHex(cpH, cpS, cpV);
+  if(cpTarget==='splash') setSplashColor(hex);
+  else setBrandColor(hex);
+  closeColorPicker();
+}
+function updateCpFromPointer(ev){
+  const rect = $('cpSvCanvas').getBoundingClientRect();
+  const cx = Math.min(rect.right, Math.max(rect.left, ev.clientX));
+  const cy = Math.min(rect.bottom, Math.max(rect.top, ev.clientY));
+  cpS = (cx - rect.left) / rect.width;
+  cpV = 1 - ((cy - rect.top) / rect.height);
+  drawCpCanvas();
+}
+
+/* Custom Dropdown Engine (Zero Native <select>) */
+function renderCustomSelect(key){
+  const def = CUSTOM_SELECT_DEFS[key];
+  const host = $(def.containerId); if(!host) return;
+  const cur = def.options.find(o=>o.value===def.value) || def.options[0];
+  const lbl = uiLang==='ar' ? cur.ar : cur.en;
+  host.innerHTML = `<button type="button" class="cselect-trigger" onclick="toggleCustomSelect('${key}',event)">
+    <span class="cs-left"><span class="cs-label">${escHtml(lbl)}</span></span>
+    <svg class="cselect-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+  <div class="cselect-menu">${def.options.map(o=>`<button type="button" class="cselect-opt ${o.value===def.value?'active':''}" onclick="selectCustomOpt('${key}','${o.value}',event)"><span>${escHtml(uiLang==='ar'?o.ar:o.en)}</span>${o.value===def.value?'<span>✓</span>':''}</button>`).join('')}</div>`;
+}
+function renderAllCustomSelects(){ Object.keys(CUSTOM_SELECT_DEFS).forEach(renderCustomSelect); }
+function toggleCustomSelect(key, ev){
+  if(ev) ev.stopPropagation();
+  const id = CUSTOM_SELECT_DEFS[key].containerId;
+  document.querySelectorAll('.cselect-wrap.open').forEach(el=>{ if(el.id!==id) el.classList.remove('open'); });
+  $(id).classList.toggle('open');
+}
+function selectCustomOpt(key, val, ev){
+  if(ev) ev.stopPropagation();
+  const def = CUSTOM_SELECT_DEFS[key]; def.value = val;
+  $(def.containerId).classList.remove('open');
+  renderCustomSelect(key);
+  if(def.onChange) def.onChange(val);
+}
+document.addEventListener('click', ()=>{ document.querySelectorAll('.cselect-wrap.open').forEach(el=>el.classList.remove('open')); });
+
+/* Smart Mobile Keyboard Auto-Scroll */
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if(!t) return;
+  const isTextInput = (t.tagName==='INPUT' && !['checkbox','radio','file','range'].includes(t.type)) || t.tagName==='TEXTAREA' || t.closest('.CodeMirror');
+  if(!isTextInput) return;
+  document.body.classList.add('kb-open');
+  setTimeout(()=>{ try{ t.scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){} }, 260);
+});
+document.addEventListener('focusout', ()=>{
+  setTimeout(()=>{
+    const ae = document.activeElement;
+    if(!ae || (ae.tagName!=='INPUT' && ae.tagName!=='TEXTAREA' && !ae.closest('.CodeMirror'))) document.body.classList.remove('kb-open');
+  }, 180);
+});
+
+/* Theme, More Menu & I18N */
+function updateThemeMenuUi(){
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const dict = I18N[uiLang] || I18N.ar;
+  const lbl = $('themeMenuLabel'), ico = $('themeMenuIcon');
+  if(lbl) lbl.textContent = isDark ? (dict.menuThemeLight||'Light Mode') : (dict.menuThemeDark||'Dark Mode');
+  if(ico) ico.innerHTML = isDark
+    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+}
+function toggleMoreMenu(ev){
+  if(ev) ev.stopPropagation();
+  const wrap = $('moreMenuWrap'), btn = $('moreMenuBtn');
+  if(!wrap || !btn) return;
+  const open = !wrap.classList.contains('open');
+  wrap.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeMoreMenu(){
+  const wrap = $('moreMenuWrap'), btn = $('moreMenuBtn');
+  if(wrap) wrap.classList.remove('open');
+  if(btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', ev=>{
+  const wrap = $('moreMenuWrap');
+  if(wrap && wrap.classList.contains('open') && !wrap.contains(ev.target)) closeMoreMenu();
+});
+document.addEventListener('keydown', ev=>{
+  if(ev.key==='Escape') closeMoreMenu();
+});
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  if(cmEditor) cmEditor.setOption('theme', mode==='dark'?'material-darker':'eclipse');
+  updateThemeMenuUi();
+}
+function toggleThemeManual(){
+  const next = document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  localStorage.setItem(LS_THEME, next); applyTheme(next);
+}
+function applyI18n(){
+  const dict = I18N[uiLang];
+  document.documentElement.lang = uiLang;
+  document.documentElement.dir = uiLang==='ar' ? 'rtl' : 'ltr';
+  $('langToggleBtn').textContent = uiLang==='ar' ? 'EN' : 'AR';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(dict[k]) el.textContent=dict[k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.getAttribute('data-i18n-ph'); if(dict[k]) el.placeholder=dict[k]; });
+  $('dropText').textContent = dict[{html:'dropHtml',js:'dropJs',py:'dropPy',md:'dropMd',zip:'dropZip'}[sourceLang]||'dropHtml'];
+  updateThemeMenuUi();
+  renderAllCustomSelects();
+}
+function toggleUiLang(){ uiLang = uiLang==='ar'?'en':'ar'; localStorage.setItem(LS_LANG, uiLang); applyI18n(); }
+
+function switchTab(tab){
+  ['studio','apps','preview'].forEach(k=>{
+    const p=$('panel-'+k); if(p) p.classList.toggle('active', k===tab);
+    const n=$('nav-'+k); if(n) n.classList.toggle('active', k===tab);
+    const d=$('dtab-'+k); if(d) d.classList.toggle('active', k===tab);
+  });
+  if(tab==='studio' && cmEditor) setTimeout(()=>cmEditor.refresh(), 60);
+  if(tab==='apps') fetchGithubApps();
+}
+function toggleAcc(bodyId, btn){
+  const b=$(bodyId); if(!b) return;
+  const open = !b.classList.contains('open');
+  b.classList.toggle('open', open); if(btn) btn.classList.toggle('open', open);
+}
+function openAcc(bodyId, btnId){
+  const b=$(bodyId), btn=$(btnId);
+  if(b && !b.classList.contains('open')) b.classList.add('open');
+  if(btn && !btn.classList.contains('open')) btn.classList.add('open');
+}
+
+/* Color Swatches, 16 Vector Symbols & 512x512 Canvas PNG Compression */
+function renderSwatches(){
+  const wrap = $('swatches');
+  const triggerBtn = wrap.querySelector('.color-trigger-btn');
+  wrap.querySelectorAll('.swatch').forEach(x=>x.remove());
+  PRESET_COLORS.slice(0,8).forEach(c=>{
+    const d = document.createElement('div');
+    d.className = 'swatch'+(c.toLowerCase()===brandColor.toLowerCase()?' active':'');
+    d.style.background = c;
+    d.onclick = ()=>setBrandColor(c);
+    wrap.insertBefore(d, triggerBtn);
+  });
+}
+function setBrandColor(c){
+  brandColor = c;
+  document.documentElement.style.setProperty('--accent', c);
+  $('brandColorDot').style.background = c;
+  $('brandHexLbl').textContent = c;
+  renderSwatches(); updateIconUI(); updatePhoneChrome(); renderSplashMini(); scheduleSaveState();
+}
+function setSplashColor(c){
+  splashColor = c;
+  $('splashColorDot').style.background = c;
+  $('splashHexLbl').textContent = c;
+  renderSplashMini(); scheduleSaveState();
+}
+function setSymbol(sym, btn){
+  selectedSymbol = sym;
+  document.querySelectorAll('.sym-chip').forEach(x=>x.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  updateIconUI(); scheduleSaveState();
+}
+function hexAdj(hex, amt){
+  let h=(hex||'#6366f1').replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const n=parseInt(h,16)||0x6366f1;
+  const r=Math.min(255,Math.max(0,((n>>16)&255)+amt)), g=Math.min(255,Math.max(0,((n>>8)&255)+amt)), b=Math.min(255,Math.max(0,(n&255)+amt));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+const SYM_PATHS = {
+  spark:'<path d="M256 126l28 84 84 28-84 28-28 84-28-84-84-28 84-28z" fill="#fff"/>',
+  code:'<path d="M196 196l-66 60 66 60M316 196l66 60-66 60M278 168l-44 176" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  check:'<path d="M168 264l62 62 118-132" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  bag:'<path d="M168 206h176l16 154H152z" fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round"/><path d="M206 206v-24a50 50 0 01100 0v24" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>',
+  book:'<path d="M148 170h86a34 34 0 0134 34v154a26 26 0 00-26-26h-94zM364 170h-86a34 34 0 00-34 34v154a26 26 0 0126-26h94z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>',
+  tasbeeh:'<circle cx="256" cy="256" r="88" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="18 22" stroke-linecap="round"/><circle cx="256" cy="144" r="18" fill="#fff"/>',
+  video:'<polygon points="212,178 346,256 212,334" fill="#fff"/>',
+  music:'<path d="M214 318V176l124-24v136" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="328" r="28" fill="#fff"/><circle cx="314" cy="298" r="28" fill="#fff"/>',
+  game:'<rect x="144" y="198" width="224" height="120" rx="54" fill="none" stroke="#fff" stroke-width="22"/><path d="M196 258h44M218 236v44" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="304" cy="244" r="12" fill="#fff"/><circle cx="330" cy="272" r="12" fill="#fff"/>',
+  chat:'<path d="M150 178h212a24 24 0 0124 24v112a24 24 0 01-24 24H234l-58 42v-42h-26a24 24 0 01-24-24V202a24 24 0 0124-24z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>',
+  tools:'<path d="M294 166a58 58 0 00-74 74l-78 78a22 22 0 1031 31l78-78a58 58 0 0074-74l-32 32-31-31z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/>',
+  health:'<path d="M256 368s-106-66-106-140a60 60 0 01106-38 60 60 0 01106 38c0 74-106 140-106 140z" fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>',
+  cloud:'<path d="M180 330h160a48 48 0 0010-95 72 72 0 00-138-20 56 56 0 00-32 115z" fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>',
+  rocket:'<path d="M256 138c46 34 68 84 68 144l-68 54-68-54c0-60 22-110 68-144z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><circle cx="256" cy="236" r="20" fill="#fff"/>',
+  shield:'<path d="M256 140l104 40v78c0 68-44 116-104 138-60-22-104-70-104-138v-78z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M222 264l24 24 46-48" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>'
+};
+function buildIconSvg(sz, opts){
+  const o=opts||{};
+  const col=o.col||brandColor, sym=o.sym||selectedSymbol, grad=o.grad||gradStyle, img=o.img!==undefined?o.img:uploadedIconDataUrl;
+  const uid='ig_'+Math.random().toString(36).slice(2,8);
+  const c2=hexAdj(col,-42), c3=hexAdj(col,34);
+  let bgFill=col, defs='';
+  if(grad==='diagonal'){ defs=`<linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c3}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`; bgFill=`url(#${uid})`; }
+  else if(grad==='radial'){ defs=`<radialGradient id="${uid}" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="${c3}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>`; bgFill=`url(#${uid})`; }
+  else if(grad==='mesh'){ defs=`<linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c3}"/><stop offset="50%" stop-color="${col}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`; bgFill=`url(#${uid})`; }
+  const rx = o.round ? 256 : 112;
+  let inner='';
+  if(img){
+    defs+=`<clipPath id="${uid}_cp"><rect width="512" height="512" rx="${rx}"/></clipPath>`;
+    inner=`<image href="${img}" width="512" height="512" preserveAspectRatio="xMidYMid slice" clip-path="url(#${uid}_cp)"/>`;
+  }else if(sym==='letter'){
+    const raw=(o.name!==undefined?o.name:$('appName').value).trim();
+    const ch=Array.from(raw)[0]||'A';
+    inner=`<text x="256" y="294" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="220" font-weight="800" font-family="system-ui,sans-serif">${escXml(ch)}</text>`;
+  }else{ inner=SYM_PATHS[sym]||SYM_PATHS.spark; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 512 512"><defs>${defs}</defs><rect width="512" height="512" rx="${rx}" fill="${bgFill}"/>${inner}</svg>`;
+}
+function updateIconUI(){
+  $('iconSvgPreview').innerHTML = buildIconSvg(66);
+  $('clearIconBtn').style.display = uploadedIconDataUrl ? 'inline-flex' : 'none';
+  renderSplashMini();
+}
+function clearUploadedIcon(){ uploadedIconDataUrl=null; $('iconFile').value=''; updateIconUI(); scheduleSaveState(); }
+function compressIconFileTo512Png(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('Read error'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Decode error'));
+      img.onload=()=>{
+        const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,512,512);
+        const s=Math.min(img.width,img.height), sx=(img.width-s)/2, sy=(img.height-s)/2;
+        ctx.drawImage(img,sx,sy,s,s,0,0,512,512);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function svgToPngBytes(svg, px){
+  return new Promise((resolve,reject)=>{
+    const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}), url=URL.createObjectURL(blob), img=new Image();
+    img.onload=()=>{ const c=document.createElement('canvas'); c.width=px; c.height=px; c.getContext('2d').drawImage(img,0,0,px,px); URL.revokeObjectURL(url); c.toBlob(async b=>resolve(new Uint8Array(await b.arrayBuffer())),'image/png'); };
+    img.onerror=e=>{ URL.revokeObjectURL(url); reject(e); };
+    img.src=url;
+  });
+}
+
+function renderSplashMini(){
+  const box=$('splashMiniBox'); if(!box) return;
+  const en=$('enableSplash').checked, showLogo=$('splashShowLogo').checked;
+  box.style.background = splashColor;
+  box.style.opacity = en?'1':'0.45';
+  box.innerHTML = (en && showLogo) ? buildIconSvg(26) : '<span style="font-size:9px;color:#94a3b8;">Splash</span>';
+  $('phoneScreen').style.background = splashColor;
+}
+function testSplashInPreview(){
+  const ov=$('splashSimOverlay');
+  ov.style.background = splashColor;
+  ov.innerHTML = $('splashShowLogo').checked ? buildIconSvg(84) : '';
+  ov.classList.add('show'); ov.style.opacity='1';
+  setTimeout(()=>{ ov.style.opacity='0'; setTimeout(()=>ov.classList.remove('show'),300); }, 1100);
+}
+function updatePhoneChrome(){
+  $('phoneStatusbar').style.background = brandColor;
+  const fs = $('fullScreen').checked;
+  $('phoneStatusbar').style.display = fs?'none':'flex';
+  $('phoneScreen').classList.toggle('fullscreen-sim', fs);
+}
+
+/* CodeMirror 5 Editor + Find/Replace + Console */
+function initCodeMirror(){
+  const host=$('cmHost');
+  if(typeof CodeMirror!=='undefined'){
+    cmEditor = CodeMirror(host, {
+      value: TEMPLATES.starter, mode: 'htmlmixed',
+      theme: document.documentElement.getAttribute('data-theme')==='dark'?'material-darker':'eclipse',
+      lineNumbers: true, lineWrapping: true, matchBrackets: true, autoCloseBrackets: true, tabSize: 2,
+      extraKeys: {'Ctrl-F':()=>toggleEditorFind(true),'Cmd-F':()=>toggleEditorFind(true)}
+    });
+    cmEditor.on('change', ()=>{ updateEditorStats(); schedulePreview(); scheduleSaveState(); clearFieldError('sourceCode'); });
+    cmEditor.on('cursorActivity', updateEditorStats);
+  }else{
+    const ta=$('fallbackTextarea'); ta.style.display='block'; ta.value=TEMPLATES.starter;
+    ta.addEventListener('input', ()=>{ updateEditorStats(); schedulePreview(); scheduleSaveState(); clearFieldError('sourceCode'); });
+  }
+  updateEditorStats();
+}
+function getCodeValue(){ return cmEditor ? cmEditor.getValue() : $('fallbackTextarea').value; }
+function setCodeValue(v){ if(cmEditor) cmEditor.setValue(v||''); else $('fallbackTextarea').value=v||''; updateEditorStats(); }
+function setEditorMode(lang){ if(!cmEditor) return; cmEditor.setOption('mode', {html:'htmlmixed',demo:'htmlmixed',js:'javascript',py:'python',md:'markdown'}[lang]||'htmlmixed'); }
+function updateEditorStats(){
+  const v=getCodeValue();
+  $('edStatsInfo').textContent = `${v.split('\n').length} lines • ${v.length} chars`;
+  if(cmEditor){ const c=cmEditor.getCursor(); $('edCursorInfo').textContent = `Ln ${c.line+1}, Col ${c.ch+1}`; }
+}
+function toggleCode(){
+  editorOpen=!editorOpen;
+  $('editorShell').classList.toggle('open', editorOpen);
+  $('editorAccBtn').classList.toggle('open', editorOpen);
+  if(editorOpen && cmEditor) setTimeout(()=>cmEditor.refresh(), 50);
+}
+function toggleEditorWrap(){ cmWrap=!cmWrap; if(cmEditor) cmEditor.setOption('lineWrapping', cmWrap); $('edWrapBtn').classList.toggle('active', cmWrap); }
+function toggleEditorFullscreen(){ const sh=$('editorShell'), full=sh.classList.toggle('fullscreen'); $('edFullBtn').classList.toggle('active', full); if(cmEditor) setTimeout(()=>cmEditor.refresh(), 60); }
+function toggleEditorFind(force){ const bar=$('editorFindBar'), open=force===true?true:!bar.classList.contains('open'); bar.classList.toggle('open',open); $('edFindBtn').classList.toggle('active',open); if(open)$('findInp').focus(); }
+function cmFindNext(fwd){
+  const q=$('findInp').value; if(!q || !cmEditor) return;
+  const cur=cmEditor.getSearchCursor(q, fwd?cmEditor.getCursor('to'):cmEditor.getCursor('from'), true);
+  let found=fwd?cur.findNext():cur.findPrevious();
+  if(!found){
+    const cur2=cmEditor.getSearchCursor(q, fwd?{line:0,ch:0}:{line:cmEditor.lineCount()-1,ch:99999}, true);
+    found=fwd?cur2.findNext():cur2.findPrevious();
+    if(found) cmEditor.setSelection(cur2.from(), cur2.to());
+  }else cmEditor.setSelection(cur.from(), cur.to());
+}
+function cmReplaceOne(){ if(!cmEditor)return; const q=$('findInp').value,r=$('replaceInp').value; if(!q)return; if(cmEditor.getSelection().toLowerCase()===q.toLowerCase())cmEditor.replaceSelection(r); cmFindNext(true); }
+function cmReplaceAll(){ if(!cmEditor)return; const q=$('findInp').value,r=$('replaceInp').value; if(!q)return; cmEditor.setValue(cmEditor.getValue().split(q).join(r)); }
+function formatEditorCode(){ const v=getCodeValue().trim(); if(v) setCodeValue(v.replace(/>\s+</g,'>\n<')); }
+function copyEditorCode(){ navigator.clipboard?.writeText(getCodeValue()).then(()=>showToast(uiLang==='ar'?'تم نسخ الكود':'Code copied')); }
+async function pasteCodeFromClipboard(){ try{ const t=await navigator.clipboard.readText(); if(t){ setCodeValue(t); updatePreview(true); } }catch(e){} }
+function clearEditorCode(){ setCodeValue(''); }
+
+function toggleConsoleBody(){ $('consoleBody').classList.toggle('open'); }
+function clearConsole(){ consoleCount=0; $('consoleCount').textContent='0'; $('consoleBody').innerHTML=''; }
+function appendConsole(level, text){
+  consoleCount++; $('consoleCount').textContent=String(consoleCount);
+  const d=document.createElement('div'); d.className='con-line con-'+(level==='error'?'error':level==='warn'?'warn':'log');
+  d.textContent=`[${new Date().toLocaleTimeString([],{hour12:false})}] ${text}`;
+  const b=$('consoleBody'); b.appendChild(d); b.scrollTop=b.scrollHeight;
+}
+window.addEventListener('message', ev=>{ if(ev.data && ev.data.type==='apk_studio_console') appendConsole(ev.data.level, ev.data.text); });
+
+/* Compilers & Preview */
+function isFlutterOrDart(code){ return /^\s*(import\s+['"]package:flutter|void\s+main\s*\(\s*\)|class\s+\w+\s+extends\s+(StatelessWidget|StatefulWidget))/m.test(code||''); }
+function mdToHtml(md){
+  const h=escHtml(md).replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/^- (.*)$/gm,'<li>$1</li>').replace(/\n\n+/g,'<p></p>');
+  return `<!DOCTYPE html><html dir="${/[\u0600-\u06FF]/.test(md)?'rtl':'ltr'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:18px;font-family:system-ui,sans-serif;background:#0f172a;color:#f1f5f9;line-height:1.7}h1,h2,h3{color:#a5b4fc}</style></head><body>${h}</body></html>`;
+}
+function jsToHtml(js, title){
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title><style>body{margin:0;background:#0b1120;color:#f8fafc;font-family:system-ui,sans-serif}</style></head><body><div id="app"></div><script>${js.replace(/<\/script>/gi,'<\\/script>')}<\/script></body></html>`;
+}
+function pyToHtml(py, title){
+  const safePy=JSON.stringify(py);
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title><style>body{margin:0;padding:16px;background:#090d16;color:#e2e8f0;font-family:monospace}pre{background:#111827;padding:12px;border-radius:12px;border:1px solid #1e293b;white-space:pre-wrap;color:#34d399}</style></head><body><h3 style="font-family:system-ui;">Python 3 Output</h3><pre id="pyOut">Running...</pre><script>const src=${safePy},out=[];for(const line of src.split(/\\r?\\n/)){const m=line.match(/^\\s*print\\((.*)\\)\\s*$/);if(m){try{out.push(String(Function('return '+m[1].replace(/^f(["'])/,'$1'))()));}catch(e){out.push(m[1].replace(/["']/g,''));}}}document.getElementById('pyOut').textContent=out.length?out.join('\\n'):'Python runtime bundle ready.';<\/script></body></html>`;
+}
+function compileSourceToHtml(lang, code, name){
+  if(lang==='js') return jsToHtml(code, name);
+  if(lang==='py') return pyToHtml(code, name);
+  if(lang==='md') return mdToHtml(code);
+  return code && code.trim() ? code : TEMPLATES.starter;
+}
+function injectConsoleHook(html){
+  const hook=`<script>(function(){const s=(l,a)=>{try{parent.postMessage({type:'apk_studio_console',level:l,text:Array.from(a).map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')},'*')}catch(e){}};const oL=console.log,oW=console.warn,oE=console.error;console.log=function(){s('log',arguments);oL.apply(console,arguments)};console.warn=function(){s('warn',arguments);oW.apply(console,arguments)};console.error=function(){s('error',arguments);oE.apply(console,arguments)};window.addEventListener('error',e=>s('error',[e.message]));})();<\/script>`;
+  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m=>m+hook) : hook+html;
+}
+function updatePreview(immediate){
+  const run=()=>{
+    const html=sourceLang==='zip'&&zipAssets?(new TextDecoder().decode((zipAssets.find(x=>x.path===zipEntryHtml)||zipAssets[0]).data)):compileSourceToHtml(sourceLang,getCodeValue(),$('appName').value||'App');
+    $('previewFrame').srcdoc=injectConsoleHook(html);
+  };
+  if(immediate){clearTimeout(previewTimer);run();}else{clearTimeout(previewTimer);previewTimer=setTimeout(run,320);}
+}
+function schedulePreview(){ updatePreview(false); }
+
+function selectLang(lang, el){
+  sourceLang=lang;
+  document.querySelectorAll('.lang-tile').forEach(x=>x.classList.remove('active'));
+  if(el) el.classList.add('active');
+  $('demoWrap').style.display=lang==='demo'?'grid':'none';
+  $('uploadWrap').style.display=lang==='demo'?'none':'block';
+  $('codeWrap').style.display=lang==='zip'?'none':'block';
+  if(lang==='demo') setCodeValue(TEMPLATES[activeTemplateKey]);
+  else if(lang!=='zip') setCodeValue(DEFAULT_SNIPPETS[lang]);
+  setEditorMode(lang); applyI18n(); updatePreview(true); scheduleSaveState();
+}
+function selectTemplate(key, btn){
+  activeTemplateKey=key;
+  document.querySelectorAll('.tpl-card').forEach(x=>x.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  setCodeValue(TEMPLATES[key]); updatePreview(true); scheduleSaveState();
+}
+
+/* Strict Validation & Auto-Focus Jump */
+function clearFieldError(key){
+  const m=$('err_'+key); if(m){m.textContent='';m.classList.remove('show');}
+  const el=$(key); if(el) el.classList.remove('field-error');
+  if(key==='sourceCode') $('editorShell').classList.remove('field-error');
+}
+function isValidPkgId(p){
+  const parts=String(p||'').trim().split('.');
+  return parts.length>=2 && parts.every(s=>/^[a-zA-Z][a-zA-Z0-9_]*$/.test(s)&&!JAVA_KW.has(s));
+}
+function validateBeforeBuild(requireGithub){
+  ['sourceCode','appName','packageId','ghUser','ghRepo','ghToken'].forEach(clearFieldError);
+  const dict=I18N[uiLang]; let firstAction=null;
+  const setErr=(key,msg,jump)=>{ const m=$('err_'+key); if(m){m.textContent=msg;m.classList.add('show');} const el=$(key); if(el)el.classList.add('field-error'); if(!firstAction)firstAction=jump; };
+  const code=getCodeValue();
+  if(sourceLang==='zip'){
+    if(!zipAssets||!zipAssets.length) setErr('sourceCode',dict.errZipMissing,()=>$('uploadBoxWrap').scrollIntoView({behavior:'smooth',block:'center'}));
+  }else if(!code.trim()){
+    $('editorShell').classList.add('field-error');
+    setErr('sourceCode',dict.errCodeMissing,()=>{ if(!editorOpen)toggleCode(); $('cardContent').scrollIntoView({behavior:'smooth',block:'center'}); if(cmEditor)cmEditor.focus(); });
+  }else if(isFlutterOrDart(code)){
+    $('editorShell').classList.add('field-error');
+    setErr('sourceCode',dict.errDart,()=>{ if(!editorOpen)toggleCode(); $('cardContent').scrollIntoView({behavior:'smooth',block:'center'}); if(cmEditor)cmEditor.focus(); });
+  }
+  if(!$('appName').value.trim()) setErr('appName',dict.errRequired,()=>{ $('appName').scrollIntoView({behavior:'smooth',block:'center'}); $('appName').focus(); });
+  if(!isValidPkgId($('packageId').value.trim())) setErr('packageId',dict.errPkg,()=>{ openAcc('accAdv','advAccBtn'); setTimeout(()=>{ $('packageId').scrollIntoView({behavior:'smooth',block:'center'}); $('packageId').focus(); },100); });
+  if(requireGithub){
+    if(!$('ghUser').value.trim()) setErr('ghUser',dict.errRequired,()=>{ openAcc('accCloud','cloudAccBtn'); setTimeout(()=>{ $('ghUser').scrollIntoView({behavior:'smooth',block:'center'}); $('ghUser').focus(); },100); });
+    if(!$('ghRepo').value.trim()) setErr('ghRepo',dict.errRequired,()=>{ openAcc('accCloud','cloudAccBtn'); setTimeout(()=>{ $('ghRepo').scrollIntoView({behavior:'smooth',block:'center'}); $('ghRepo').focus(); },100); });
+    if(!$('ghToken').value.trim()) setErr('ghToken',dict.errRequired,()=>{ openAcc('accCloud','cloudAccBtn'); setTimeout(()=>{ $('ghToken').scrollIntoView({behavior:'smooth',block:'center'}); $('ghToken').focus(); },100); });
+  }
+  if(firstAction){ switchTab('studio'); setTimeout(firstAction,60); return false; }
+  return true;
+}
+
+/* Portable Project Backup Export / Import (.json) */
+function exportProjectBackupJson(){
+  const payload = { version: 25, exportedAt: new Date().toISOString(), project: collectSavePayload() };
+  const slug = safeSlug($('appName').value.trim() || 'apk-studio-v25');
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`${slug}-backup-v25.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  showToast(I18N[uiLang].toastJsonExported);
+}
+function applyStateObject(s){
+  if(!s) return;
+  currentAppId = s.appId || currentAppId;
+  $('appName').value = s.appName || '';
+  $('packageId').value = s.packageId || ('com.studio.a'+Date.now().toString().slice(-6));
+  $('verName').value = s.verName || '1.0.0';
+  $('verCode').value = s.verCode || '1';
+  brandColor = s.brandColor || '#6366f1';
+  splashColor = s.splashBgColor || '#070b14';
+  selectedSymbol = s.selectedSymbol || 'letter';
+  gradStyle = s.gradStyle || 'diagonal';
+  orientationVal = s.orientation || 'portrait';
+  buildFormatVal = s.buildFormat || 'debug';
+  uploadedIconDataUrl = s.uploadedIconDataUrl || null;
+  CUSTOM_SELECT_DEFS.gradStyle.value = gradStyle;
+  CUSTOM_SELECT_DEFS.orientation.value = orientationVal;
+  CUSTOM_SELECT_DEFS.buildFormat.value = buildFormatVal;
+  $('signingSection').style.display = buildFormatVal==='debug'?'none':'block';
+  ['enableSplash','splashShowLogo','enableLocalNotifs','enablePersistentBg','enableBiometricLock','enableSmartCache','enablePullToRefresh','enableOfflinePage','enableWebPerms','enableExternalLinks','enableStatusBarColor','enableFlagSecure','fullScreen','allowInternet','enableMediaEngine','enableBgService','enableTflite'].forEach(k=>{ if(typeof s[k]==='boolean'&&$(k)) $(k).checked=s[k]; });
+  $('bgNotifConfigBox').style.display = $('enablePersistentBg').checked ? 'block' : 'none';
+  if(s.bgNotifTitle) $('bgNotifTitle').value = s.bgNotifTitle;
+  if(s.bgNotifText) $('bgNotifText').value = s.bgNotifText;
+  if(s.ksStorePass) $('ksStorePass').value = s.ksStorePass;
+  if(s.ksKeyAlias) $('ksKeyAlias').value = s.ksKeyAlias;
+  if(s.ksKeyPass) $('ksKeyPass').value = s.ksKeyPass;
+  sourceLang = s.sourceLang || 'html';
+  activeTemplateKey = s.activeTemplateKey || 'starter';
+  document.querySelectorAll('.lang-tile').forEach(el=>el.classList.toggle('active', el.dataset.lang===sourceLang));
+  document.querySelectorAll('.tpl-card').forEach(el=>el.classList.toggle('active', el.dataset.tpl===activeTemplateKey));
+  $('demoWrap').style.display = sourceLang==='demo'?'grid':'none';
+  $('uploadWrap').style.display = sourceLang==='demo'?'none':'block';
+  $('codeWrap').style.display = sourceLang==='zip'?'none':'block';
+  if(typeof s.sourceCode==='string') setCodeValue(s.sourceCode);
+  setEditorMode(sourceLang);
+  setBrandColor(brandColor);
+  setSplashColor(splashColor);
+  renderAllCustomSelects();
+  updateIconUI();
+  updatePhoneChrome();
+  updatePreview(true);
+}
+
+/* Complete v25 Android Gradle + Kotlin Project Generator */
+function collectProjectConfig(){
+  const name = $('appName').value.trim() || 'Smart App';
+  const pkg = $('packageId').value.trim() || ('com.studio.a'+Date.now().toString().slice(-6));
+  const slug = safeSlug(pkg.split('.').pop() || 'app');
+  const verName = $('verName').value.trim() || '1.0.0';
+  const verCode = Math.max(1, parseInt($('verCode').value||'1', 10) || 1);
+  return {
+    appId: currentAppId,
+    appName: name,
+    packageId: pkg,
+    slug,
+    verName,
+    verCode,
+    orientation: orientationVal,
+    brandColor,
+    selectedSymbol,
+    gradStyle,
+    enableSplash: $('enableSplash').checked,
+    splashShowLogo: $('splashShowLogo').checked,
+    splashBgColor: splashColor || '#070b14',
+    enableLocalNotifs: $('enableLocalNotifs').checked,
+    enablePersistentBg: $('enablePersistentBg').checked,
+    bgNotifTitle: $('bgNotifTitle').value.trim() || (name + ' Active'),
+    bgNotifText: $('bgNotifText').value.trim() || 'Running background services & timers',
+    enableBiometricLock: $('enableBiometricLock').checked,
+    enableSmartCache: $('enableSmartCache').checked,
+    pullToRefresh: $('enablePullToRefresh').checked,
+    offlinePage: $('enableOfflinePage').checked,
+    webPerms: $('enableWebPerms').checked,
+    externalLinks: $('enableExternalLinks').checked,
+    statusBarColor: $('enableStatusBarColor').checked,
+    flagSecure: $('enableFlagSecure').checked,
+    fullScreen: $('fullScreen').checked,
+    allowInternet: $('allowInternet').checked,
+    enableMediaEngine: $('enableMediaEngine').checked,
+    enableBgService: $('enableBgService').checked,
+    enableTflite: $('enableTflite').checked,
+    buildFormat: buildFormatVal,
+    keystoreBase64: $('keystoreBase64').value.trim(),
+    ksStorePass: $('ksStorePass').value || 'apkstudio123',
+    ksKeyAlias: $('ksKeyAlias').value || 'releasekey',
+    ksKeyPass: $('ksKeyPass').value || 'apkstudio123'
+  };
+}
+
+function genOfflineHtml(cfg){
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:${cfg.splashBgColor};color:#f8fafc;text-align:center}.card{max-width:340px;width:100%;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.2);border-radius:22px;padding:28px 22px}button{width:100%;margin-top:16px;padding:13px;border:none;border-radius:14px;background:${cfg.brandColor};color:#fff;font-size:15px;font-weight:700;cursor:pointer}</style></head><body><div class="card"><div style="font-size:44px;margin-bottom:10px;">📡</div><h2 style="margin:0 0 8px;">لا يوجد اتصال بالإنترنت</h2><p style="margin:0;font-size:13.5px;color:#94a3b8;">You are currently offline. Check your connection and retry.</p><button onclick="if(window.AndroidBridge)AndroidBridge.retryLastPage();else location.reload();">إعادة المحاولة / Retry</button></div></body></html>`;
+}
+
+function genNotificationFiles(pkg){
+  const helper = `package ${pkg}
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+
+object LocalNotificationHelper {
+    private const val CH_ALERTS = "apk_studio_alerts"
+
+    private fun ensureChannel(ctx: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(CH_ALERTS) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(CH_ALERTS, "App Notifications", NotificationManager.IMPORTANCE_HIGH)
+                )
+            }
+        }
+    }
+
+    fun showNotification(ctx: Context, id: Int, title: String, message: String, bigText: String?) {
+        ensureChannel(ctx)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val launchIntent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+        val pi = if (launchIntent != null) PendingIntent.getActivity(
+            ctx, id, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        ) else null
+
+        val builder = NotificationCompat.Builder(ctx, CH_ALERTS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title.ifBlank { ctx.getString(R.string.app_name) })
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+        if (pi != null) builder.setContentIntent(pi)
+        if (!bigText.isNullOrBlank()) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+        }
+        nm.notify(id, builder.build())
+    }
+
+    fun scheduleNotification(ctx: Context, id: Int, title: String, message: String, delaySeconds: Long) {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(ctx, NotificationAlarmReceiver::class.java).apply {
+            putExtra("id", id)
+            putExtra("title", title)
+            putExtra("message", message)
+        }
+        val pi = PendingIntent.getBroadcast(
+            ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val triggerAt = System.currentTimeMillis() + (delaySeconds.coerceAtLeast(1) * 1000L)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            }
+        } catch (_: Exception) {
+            am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+        }
+    }
+
+    fun cancelNotification(ctx: Context, id: Int) {
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.cancel(id)
+        val intent = Intent(ctx, NotificationAlarmReceiver::class.java)
+        val pi = PendingIntent.getBroadcast(
+            ctx, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (pi != null) {
+            (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pi)
+            pi.cancel()
+        }
+    }
+}
+`;
+  const receiver = `package ${pkg}
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+
+class NotificationAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val id = intent?.getIntExtra("id", 1001) ?: 1001
+        val title = intent?.getStringExtra("title") ?: context.getString(R.string.app_name)
+        val message = intent?.getStringExtra("message") ?: ""
+        LocalNotificationHelper.showNotification(context, id, title, message, message)
+    }
+}
+`;
+  return { helper, receiver };
+}
+
+function genBackgroundServiceKt(pkg, cfg){
+  const safeTitle = cfg.bgNotifTitle.replace(/"/g,'\\"');
+  const safeText = cfg.bgNotifText.replace(/"/g,'\\"');
+  return `package ${pkg}
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import androidx.core.app.NotificationCompat
+
+class BackgroundExecutionService : Service() {
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    companion object {
+        private const val CH_ID = "apk_studio_persist_bg"
+        private const val NOTIF_ID = 7701
+
+        fun start(ctx: Context, title: String?, text: String?) {
+            val i = Intent(ctx, BackgroundExecutionService::class.java).apply {
+                putExtra("title", title)
+                putExtra("text", text)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+        fun stop(ctx: Context) {
+            ctx.stopService(Intent(ctx, BackgroundExecutionService::class.java))
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ensureChannel()
+        acquireWakeLock()
+        val title = intent?.getStringExtra("title")?.takeIf { it.isNotBlank() } ?: "${safeTitle}"
+        val text = intent?.getStringExtra("text")?.takeIf { it.isNotBlank() } ?: "${safeText}"
+        val notif = buildNotif(title, text)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(NOTIF_ID, notif)
+        }
+        return START_STICKY
+    }
+
+    private fun acquireWakeLock() {
+        try {
+            if (wakeLock?.isHeld == true) return
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "${pkg}:PersistentBgLock").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(CH_ID) == null) {
+                nm.createNotificationChannel(NotificationChannel(CH_ID, "Background Service", NotificationManager.IMPORTANCE_LOW))
+            }
+        }
+    }
+
+    private fun buildNotif(title: String, text: String): Notification {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+        val pi = if (launchIntent != null) PendingIntent.getActivity(
+            this, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        ) else null
+        return NotificationCompat.Builder(this, CH_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setOngoing(true)
+            .apply { if (pi != null) setContentIntent(pi) }
+            .build()
+    }
+}
+`;
+}
+
+function genMediaHelperKt(pkg){
+  return `package ${pkg}
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.ContentValues
+import android.content.Context
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.core.app.NotificationCompat
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+
+object MediaHelper {
+    private const val CH_DONE = "apk_studio_downloads_done"
+    private fun ensureChannel(ctx: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(CH_DONE) == null) {
+                nm.createNotificationChannel(NotificationChannel(CH_DONE, "Downloads", NotificationManager.IMPORTANCE_DEFAULT))
+            }
+        }
+    }
+    fun showCompletedNotification(ctx: Context, title: String, subtitle: String) {
+        try {
+            ensureChannel(ctx)
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notif = NotificationCompat.Builder(ctx, CH_DONE)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle(title).setContentText(subtitle).setAutoCancel(true).build()
+            nm.notify((System.currentTimeMillis() % 100000).toInt(), notif)
+        } catch (_: Exception) {}
+    }
+    fun guessMime(fileName: String): String {
+        val l = fileName.lowercase()
+        return when {
+            l.endsWith(".mp4") -> "video/mp4"
+            l.endsWith(".mp3") -> "audio/mpeg"
+            l.endsWith(".m4a") -> "audio/mp4"
+            l.endsWith(".png") -> "image/png"
+            l.endsWith(".jpg") || l.endsWith(".jpeg") -> "image/jpeg"
+            l.endsWith(".pdf") -> "application/pdf"
+            l.endsWith(".zip") -> "application/zip"
+            else -> "application/octet-stream"
+        }
+    }
+    fun saveBytesToDownloads(ctx: Context, bytes: ByteArray, fileName: String, mime: String?): String {
+        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "file.bin" }
+        val resolvedMime = mime?.takeIf { it.isNotBlank() } ?: guessMime(safeName)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val cv = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val resolver = ctx.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: throw RuntimeException("MediaStore failed")
+            resolver.openOutputStream(uri)?.use { it.write(bytes) }
+            cv.clear(); cv.put(MediaStore.Downloads.IS_PENDING, 0); resolver.update(uri, cv, null, null)
+            uri.toString()
+        } else {
+            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            if (!dir.exists()) dir.mkdirs()
+            val out = File(dir, safeName)
+            FileOutputStream(out).use { it.write(bytes) }
+            MediaScannerConnection.scanFile(ctx, arrayOf(out.absolutePath), arrayOf(resolvedMime), null)
+            out.absolutePath
+        }
+    }
+    fun copyFileToPublicStorage(ctx: Context, src: File, fileName: String, mime: String?): String {
+        val bytes = FileInputStream(src).use { it.readBytes() }
+        return saveBytesToDownloads(ctx, bytes, fileName, mime)
+    }
+}
+`;
+}
+
+function genMediaEngineKt(pkg){
+  return `package ${pkg}
+
+import android.content.Context
+import com.yausername.ffmpeg.FFmpeg
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import org.json.JSONObject
+import java.io.File
+
+object MediaEngine {
+    @Volatile private var inited = false
+    @Synchronized fun ensureInit(ctx: Context) {
+        if (inited) return
+        val appCtx = ctx.applicationContext
+        YoutubeDL.getInstance().init(appCtx)
+        try { FFmpeg.getInstance().init(appCtx) } catch (_: Exception) {}
+        inited = true
+    }
+    fun extractInfoJson(ctx: Context, url: String): String {
+        ensureInit(ctx)
+        val req = YoutubeDLRequest(url)
+        req.addOption("--dump-single-json"); req.addOption("--no-playlist")
+        val res = YoutubeDL.getInstance().execute(req, null)
+        return JSONObject().apply { put("ok", true); put("raw", res.out ?: "{}") }.toString()
+    }
+    fun download(ctx: Context, url: String, formatSelector: String, outDir: File, onProgress: (Float, Long, String) -> Unit): File {
+        ensureInit(ctx)
+        if (!outDir.exists()) outDir.mkdirs()
+        val req = YoutubeDLRequest(url)
+        req.addOption("-f", formatSelector.ifBlank { "best[ext=mp4]/best" })
+        req.addOption("--no-mtime")
+        req.addOption("-o", File(outDir, "%(title).80s.%(ext)s").absolutePath)
+        YoutubeDL.getInstance().execute(req, null) { progress, eta, line -> onProgress(progress, eta, line ?: "") }
+        return outDir.listFiles()?.maxByOrNull { it.lastModified() } ?: throw RuntimeException("No downloaded file found")
+    }
+}
+`;
+}
+
+function genAiScannerKt(pkg){
+  return `package ${pkg}
+
+import android.content.Context
+import org.json.JSONObject
+import java.io.File
+
+object AiContentScanner {
+    fun scanMediaFile(ctx: Context, filePath: String, aMod: String?, iMod: String?, aFilter: String?, vFilter: String?, thr: Double): String {
+        return JSONObject().apply {
+            put("ok", true); put("blocked", false); put("fileExists", File(filePath).exists())
+            put("audioFilter", aFilter ?: ""); put("visualFilter", vFilter ?: ""); put("threshold", thr)
+        }.toString()
+    }
+}
+`;
+}
+
+function genFgServiceKt(pkg, cfg){
+  return `package ${pkg}
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class DownloadForegroundService : Service() {
+    companion object {
+        const val ACTION_START = "ACTION_START_DL"
+        const val EXTRA_URL = "url"
+        const val EXTRA_FILENAME = "filename"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_MODE = "mode"
+        const val EXTRA_FORMAT = "format"
+        private const val CH_ID = "apk_studio_fg_dl"
+        private const val NOTIF_ID = 4401
+        fun startHttpDownload(ctx: Context, url: String, filename: String, title: String) {
+            val i = Intent(ctx, DownloadForegroundService::class.java).apply {
+                action = ACTION_START; putExtra(EXTRA_URL, url); putExtra(EXTRA_FILENAME, filename); putExtra(EXTRA_TITLE, title); putExtra(EXTRA_MODE, "http")
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+        fun startMediaDownload(ctx: Context, url: String, format: String, title: String) {
+            val i = Intent(ctx, DownloadForegroundService::class.java).apply {
+                action = ACTION_START; putExtra(EXTRA_URL, url); putExtra(EXTRA_FORMAT, format); putExtra(EXTRA_TITLE, title); putExtra(EXTRA_MODE, "ytdlp")
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+    }
+    private val pool = Executors.newSingleThreadExecutor()
+    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ensureChannel()
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Downloading"
+        val notif = buildNotif(title, "Starting...", 0, true)
+        if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else startForeground(NOTIF_ID, notif)
+        val url = intent?.getStringExtra(EXTRA_URL) ?: run { stopSelf(); return START_NOT_STICKY }
+        val mode = intent.getStringExtra(EXTRA_MODE) ?: "http"
+        val fname = intent.getStringExtra(EXTRA_FILENAME) ?: "download.bin"
+        val fmt = intent.getStringExtra(EXTRA_FORMAT) ?: "best"
+        pool.execute {
+            try {
+                if (mode == "ytdlp") {
+                    ${cfg.enableMediaEngine ? `val out = MediaEngine.download(this, url, fmt, File(cacheDir, "ytdl")) { p, _, l -> updateNotif(title, l, p.toInt().coerceIn(0,100), p<0) }
+                    MediaHelper.copyFileToPublicStorage(this, out, out.name, null)` : ''}
+                } else {
+                    val conn = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout=20000; readTimeout=60000; instanceFollowRedirects=true }
+                    val tmp = File(cacheDir, "dl_" + System.currentTimeMillis())
+                    conn.inputStream.use { inp -> FileOutputStream(tmp).use { out -> inp.copyTo(out) } }
+                    MediaHelper.copyFileToPublicStorage(this, tmp, fname, conn.contentType)
+                    tmp.delete()
+                }
+                MediaHelper.showCompletedNotification(this, title, "Saved to Downloads")
+            } catch (_: Exception) {}
+            stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(CH_ID) == null) nm.createNotificationChannel(NotificationChannel(CH_ID, "Background Downloads", NotificationManager.IMPORTANCE_LOW))
+        }
+    }
+    private fun buildNotif(t: String, b: String, p: Int, ind: Boolean): Notification =
+        NotificationCompat.Builder(this, CH_ID).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(t).setContentText(b).setProgress(100, p, ind).setOngoing(true).build()
+    private fun updateNotif(t: String, b: String, p: Int, ind: Boolean) {
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, buildNotif(t, b, p, ind))
+    }
+}
+`;
+}
+
+function genMainActivityKt(pkg, cfg){
+  const ori = cfg.orientation==='landscape' ? 'ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE' : (cfg.orientation==='portrait' ? 'ActivityInfo.SCREEN_ORIENTATION_PORTRAIT' : 'ActivityInfo.SCREEN_ORIENTATION_SENSOR');
+  const bgHex = cfg.splashBgColor || '#070b14';
+  const safeBgTitle = cfg.bgNotifTitle.replace(/"/g,'\\"');
+  const safeBgText = cfg.bgNotifText.replace(/"/g,'\\"');
+  return `package ${pkg}
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.Settings
+import android.util.Base64
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.webkit.*
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+${cfg.enableBiometricLock ? `import androidx.biometric.BiometricManager\nimport androidx.biometric.BiometricPrompt` : ''}
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var webView: WebView
+    private lateinit var swipeRefresh: SwipeRefreshLayout
+    private var splashView: View? = null
+    private var lockOverlay: View? = null
+    private val entryUrl = "file:///android_asset/index.html"
+    private var lastValidUrl = entryUrl
+    private val executor = Executors.newCachedThreadPool()
+    private var fileCb: ValueCallback<Array<Uri>>? = null
+    private var pendingPerm: PermissionRequest? = null
+    private var pendingGeoOrigin: String? = null
+    private var pendingGeoCb: GeolocationPermissions.Callback? = null
+
+    companion object {
+        private const val REQ_FILE = 1001
+        private const val REQ_WEB = 1002
+        private const val REQ_GEO = 1003
+        private const val REQ_NOTIF = 1004
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestedOrientation = ${ori}
+        val bgColorInt = try { Color.parseColor("${bgHex}") } catch (_: Exception) { Color.parseColor("#070b14") }
+        window.decorView.setBackgroundColor(bgColorInt)
+
+        ${cfg.flagSecure ? `window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)` : ''}
+        ${cfg.fullScreen ? `@Suppress("DEPRECATION") window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN); supportActionBar?.hide()` : ''}
+        ${cfg.statusBarColor && !cfg.fullScreen ? `try { val col = Color.parseColor("${cfg.brandColor}"); window.statusBarColor = col; val lum = (0.299*Color.red(col)+0.587*Color.green(col)+0.114*Color.blue(col))/255.0; WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = lum > 0.65 } catch (_: Exception) {}` : ''}
+        ${cfg.enableMediaEngine ? `executor.execute { try { MediaEngine.ensureInit(this) } catch (_: Exception) {} }` : ''}
+
+        if (Build.VERSION.SDK_INT >= 33 && (${cfg.enableLocalNotifs || cfg.enablePersistentBg || cfg.enableBgService ? 'true' : 'false'})) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            }
+        }
+
+        ${cfg.enablePersistentBg ? `
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + packageName)))
+            }
+            BackgroundExecutionService.start(this, "${safeBgTitle}", "${safeBgText}")
+        } catch (_: Exception) {}
+        ` : ''}
+
+        val root = FrameLayout(this).apply { setBackgroundColor(bgColorInt) }
+        swipeRefresh = SwipeRefreshLayout(this).apply {
+            isEnabled = ${cfg.pullToRefresh ? 'true' : 'false'}
+            setColorSchemeColors(Color.parseColor("${cfg.brandColor}"))
+            setBackgroundColor(bgColorInt)
+        }
+
+        /* Zero White Flash on Launch: WebView background matches splash/theme color */
+        webView = WebView(this).apply { setBackgroundColor(bgColorInt) }
+        webView.settings.apply {
+            javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
+            allowFileAccess = true; allowContentAccess = true; allowFileAccessFromFileURLs = true; allowUniversalAccessFromFileURLs = true
+            useWideViewPort = true; loadWithOverviewMode = true; mediaPlaybackRequiresUserGesture = false
+            setGeolocationEnabled(${cfg.webPerms ? 'true' : 'false'})
+            cacheMode = if (${cfg.enableSmartCache ? 'true' : 'false'} && !isOnline()) WebSettings.LOAD_CACHE_ELSE_NETWORK else WebSettings.LOAD_DEFAULT
+        }
+        val bridge = JsBridge()
+        webView.addJavascriptInterface(bridge, "AndroidBridge")
+        webView.addJavascriptInterface(bridge, "AndroidDL")
+
+        swipeRefresh.setOnChildScrollUpCallback { _, _ -> webView.scrollY > 0 }
+        swipeRefresh.setOnRefreshListener {
+            applySmartCacheMode()
+            webView.reload()
+        }
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(v: WebView?, request: WebResourceRequest?): Boolean {
+                val u = request?.url?.toString() ?: return false
+                applySmartCacheMode()
+                if (u.startsWith("file://")) return false
+                if (u.startsWith("http://") || u.startsWith("https://")) {
+                    ${cfg.externalLinks ? `val h = Uri.parse(u).host ?: ""; val lh = Uri.parse(lastValidUrl).host ?: ""; if (lastValidUrl.startsWith("http") && h.isNotBlank() && lh.isNotBlank() && hostDiff(h, lh)) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))); return true } catch (_: Exception) {} }` : ''}
+                    lastValidUrl = u; return false
+                }
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (_: Exception) {}
+                return true
+            }
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url); swipeRefresh.isRefreshing = false
+                if (url != null && !url.endsWith("offline.html")) lastValidUrl = url
+                dismissSplash()
+            }
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                super.onReceivedError(view, request, error); swipeRefresh.isRefreshing = false
+                if (request?.isForMainFrame == true) {
+                    val reqU = request.url?.toString() ?: ""
+                    if (!reqU.endsWith("offline.html")) {
+                        lastValidUrl = reqU.ifBlank { entryUrl }
+                        ${cfg.offlinePage ? `view?.loadUrl("file:///android_asset/offline.html")` : ''}
+                    }
+                    dismissSplash()
+                }
+            }
+        }
+
+        /* Complete DownloadListener supporting blob:, data:, http:, https: with URLUtil.guessFileName */
+        webView.setDownloadListener { url, _, cd, mime, _ ->
+            val guessed = URLUtil.guessFileName(url, cd, mime)
+            if (url.startsWith("data:")) { saveDataUrl(url, guessed); return@setDownloadListener }
+            if (url.startsWith("blob:")) {
+                val qUrl = JSONObject.quote(url)
+                val qName = JSONObject.quote(guessed)
+                webView.evaluateJavascript("(function(){fetch(" + qUrl + ").then(function(r){return r.blob();}).then(function(bl){var fr=new FileReader();fr.onloadend=function(){AndroidBridge.saveFile(fr.result," + qName + ");};fr.readAsDataURL(bl);});})()", null)
+                return@setDownloadListener
+            }
+            ${cfg.enableBgService ? `DownloadForegroundService.startHttpDownload(this, url, guessed, guessed)` : `startHttpDownload(url, guessed)`}
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(wv: WebView?, cb: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                fileCb?.onReceiveValue(null); fileCb = cb
+                return try {
+                    val i = Intent(Intent.ACTION_GET_CONTENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "*/*" }
+                    startActivityForResult(Intent.createChooser(i, "Select File"), REQ_FILE); true
+                } catch (_: Exception) { fileCb = null; false }
+            }
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                if (request == null) return
+                ${cfg.webPerms ? `val need = mutableListOf<String>()
+                if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.CAMERA)
+                if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) need.add(Manifest.permission.RECORD_AUDIO)
+                if (need.isEmpty()) runOnUiThread { request.grant(request.resources) } else { pendingPerm = request; ActivityCompat.requestPermissions(this@MainActivity, need.toTypedArray(), REQ_WEB) }` : `request.deny()`}
+            }
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, cb: GeolocationPermissions.Callback?) {
+                ${cfg.webPerms ? `if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) cb?.invoke(origin, true, false)
+                else { pendingGeoOrigin = origin; pendingGeoCb = cb; ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_GEO) }` : `cb?.invoke(origin, false, false)`}
+            }
+            override fun onJsAlert(v: WebView?, u: String?, m: String?, r: JsResult?): Boolean {
+                AlertDialog.Builder(this@MainActivity).setMessage(m ?: "").setPositiveButton(android.R.string.ok) { _, _ -> r?.confirm() }.setOnCancelListener { r?.cancel() }.show(); return true
+            }
+            override fun onJsConfirm(v: WebView?, u: String?, m: String?, r: JsResult?): Boolean {
+                AlertDialog.Builder(this@MainActivity).setMessage(m ?: "").setPositiveButton(android.R.string.ok) { _, _ -> r?.confirm() }.setNegativeButton(android.R.string.cancel) { _, _ -> r?.cancel() }.show(); return true
+            }
+        }
+
+        swipeRefresh.addView(webView)
+        root.addView(swipeRefresh)
+
+        ${cfg.enableSplash ? `val sp = FrameLayout(this).apply { setBackgroundColor(bgColorInt) }; ${cfg.splashShowLogo ? `val iv = ImageView(this).apply { setImageResource(R.mipmap.ic_launcher); val sz=(96*resources.displayMetrics.density).toInt(); layoutParams=FrameLayout.LayoutParams(sz,sz,Gravity.CENTER) }; sp.addView(iv)` : ''}; splashView = sp; root.addView(sp); sp.postDelayed({ dismissSplash() }, 2500)` : ''}
+
+        ${cfg.enableBiometricLock ? `
+        val lock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(bgColorInt); setPadding(64,64,64,64)
+            addView(TextView(this@MainActivity).apply { text = "🔒"; textSize = 44f; gravity = Gravity.CENTER })
+            addView(TextView(this@MainActivity).apply { text = "${cfg.appName.replace(/"/g,'\\"')} Locked"; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(0,24,0,32) })
+            addView(Button(this@MainActivity).apply { text = "Unlock with Biometrics"; setOnClickListener { promptBiometricUnlock() } })
+        }
+        lockOverlay = lock; root.addView(lock)
+        ` : ''}
+
+        setContentView(root)
+        webView.loadUrl(entryUrl)
+        ${cfg.enableBiometricLock ? `promptBiometricUnlock()` : ''}
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { if (webView.canGoBack()) webView.goBack() else finish() }
+        })
+    }
+
+    private fun hostDiff(a: String, b: String): Boolean = a != b
+
+    private fun isOnline(): Boolean {
+        return try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val net = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(net) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (_: Exception) { true }
+    }
+
+    private fun applySmartCacheMode() {
+        ${cfg.enableSmartCache ? `webView.settings.cacheMode = if (isOnline()) WebSettings.LOAD_DEFAULT else WebSettings.LOAD_CACHE_ELSE_NETWORK` : ''}
+    }
+
+    ${cfg.enableBiometricLock ? `
+    private fun promptBiometricUnlock() {
+        val mgr = BiometricManager.from(this)
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        if (mgr.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+            lockOverlay?.visibility = View.GONE
+            return
+        }
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                lockOverlay?.animate()?.alpha(0f)?.setDuration(200)?.withEndAction { lockOverlay?.visibility = View.GONE }?.start()
+            }
+        })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("${cfg.appName.replace(/"/g,'\\"')}")
+            .setSubtitle("Verify your identity to continue")
+            .setAllowedAuthenticators(authenticators)
+            .build()
+        prompt.authenticate(info)
+    }
+    ` : ''}
+
+    override fun onPause() {
+        super.onPause()
+        ${cfg.enablePersistentBg ? `webView.resumeTimers()` : ''}
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+        webView.resumeTimers()
+    }
+
+    private fun dismissSplash() {
+        val sv = splashView ?: return; splashView = null
+        sv.animate().alpha(0f).setDuration(260).withEndAction { (sv.parent as? FrameLayout)?.removeView(sv) }.start()
+    }
+    private fun saveDataUrl(dataUrl: String, fileName: String) {
+        executor.execute {
+            try {
+                val idx = dataUrl.indexOf(',')
+                val header = if (idx > 0) dataUrl.substring(0, idx) else ""
+                val mime = Regex("data:([^;]+)").find(header)?.groupValues?.getOrNull(1)
+                val payload = if (idx > 0) dataUrl.substring(idx + 1) else dataUrl
+                val bytes = if (header.contains(";base64")) Base64.decode(payload, Base64.DEFAULT) else Uri.decode(payload).toByteArray()
+                MediaHelper.saveBytesToDownloads(this, bytes, fileName, mime)
+                MediaHelper.showCompletedNotification(this, fileName, "Saved to Downloads")
+                runOnUiThread { Toast.makeText(this, "Saved: " + fileName, Toast.LENGTH_SHORT).show() }
+            } catch (_: Exception) {}
+        }
+    }
+    private fun startHttpDownload(url: String, fileName: String) {
+        executor.execute {
+            try {
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout=20000; readTimeout=60000; instanceFollowRedirects=true }
+                val tmp = File(cacheDir, "dl_" + System.currentTimeMillis())
+                conn.inputStream.use { inp -> FileOutputStream(tmp).use { out -> inp.copyTo(out) } }
+                MediaHelper.copyFileToPublicStorage(this, tmp, fileName, conn.contentType)
+                tmp.delete()
+                MediaHelper.showCompletedNotification(this, fileName, "Saved to Downloads")
+                runOnUiThread { Toast.makeText(this, "Downloaded: " + fileName, Toast.LENGTH_SHORT).show() }
+            } catch (_: Exception) {}
+        }
+    }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_FILE) {
+            val cb = fileCb; fileCb = null
+            val uri = data?.data
+            cb?.onReceiveValue(if (resultCode == RESULT_OK && uri != null) arrayOf(uri) else null)
+        }
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_WEB) {
+            val req = pendingPerm; pendingPerm = null
+            if (req != null) runOnUiThread { if (grantResults.all { it == PackageManager.PERMISSION_GRANTED }) req.grant(req.resources) else req.deny() }
+        } else if (requestCode == REQ_GEO) {
+            val cb = pendingGeoCb; val orig = pendingGeoOrigin; pendingGeoCb = null; pendingGeoOrigin = null
+            cb?.invoke(orig, grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED, false)
+        }
+    }
+
+    inner class JsBridge {
+        @JavascriptInterface fun saveFile(dataUrl: String, fileName: String) { saveDataUrl(dataUrl, fileName) }
+        @JavascriptInterface fun showToast(msg: String) { runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() } }
+        @JavascriptInterface fun vibrate(ms: Long) {
+            try {
+                val v = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms.coerceIn(10,1000), VibrationEffect.DEFAULT_AMPLITUDE))
+                else @Suppress("DEPRECATION") v.vibrate(ms.coerceIn(10,1000))
+            } catch (_: Exception) {}
+        }
+        @JavascriptInterface fun shareText(title: String, text: String) {
+            val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, title); putExtra(Intent.EXTRA_TEXT, text) }
+            startActivity(Intent.createChooser(i, title))
+        }
+        @JavascriptInterface fun retryLastPage() { runOnUiThread { applySmartCacheMode(); webView.loadUrl(lastValidUrl.ifBlank { entryUrl }) } }
+
+        ${cfg.enableLocalNotifs ? `
+        @JavascriptInterface fun showNotification(id: Int, title: String, message: String, bigText: String?) {
+            LocalNotificationHelper.showNotification(this@MainActivity, id, title, message, bigText)
+        }
+        @JavascriptInterface fun scheduleNotification(id: Int, title: String, message: String, delaySeconds: Long) {
+            LocalNotificationHelper.scheduleNotification(this@MainActivity, id, title, message, delaySeconds)
+        }
+        @JavascriptInterface fun cancelNotification(id: Int) {
+            LocalNotificationHelper.cancelNotification(this@MainActivity, id)
+        }
+        ` : ''}
+
+        @JavascriptInterface fun startBackgroundMode(title: String?, text: String?) {
+            ${cfg.enablePersistentBg ? `BackgroundExecutionService.start(this@MainActivity, title, text)` : ''}
+        }
+        @JavascriptInterface fun stopBackgroundMode() {
+            ${cfg.enablePersistentBg ? `BackgroundExecutionService.stop(this@MainActivity)` : ''}
+        }
+
+        @JavascriptInterface fun getCapabilities(): String = JSONObject().apply {
+            put("appName", "${cfg.appName.replace(/"/g,'\\"')}")
+            put("packageId", "${cfg.packageId}")
+            put("versionName", "${cfg.verName}")
+            put("localNotifications", ${cfg.enableLocalNotifs ? 'true' : 'false'})
+            put("persistentBackground", ${cfg.enablePersistentBg ? 'true' : 'false'})
+            put("biometricLock", ${cfg.enableBiometricLock ? 'true' : 'false'})
+            put("smartOfflineCache", ${cfg.enableSmartCache ? 'true' : 'false'})
+            put("mediaEngine", ${cfg.enableMediaEngine ? 'true' : 'false'})
+            put("bgService", ${cfg.enableBgService ? 'true' : 'false'})
+            put("tflite", ${cfg.enableTflite ? 'true' : 'false'})
+            put("blobDownload", true)
+        }.toString()
+
+        @JavascriptInterface fun extractMediaInfo(url: String, cbName: String) {
+            ${cfg.enableMediaEngine ? `executor.execute { val r = try { MediaEngine.extractInfoJson(this@MainActivity, url) } catch (e: Exception) { JSONObject().apply { put("ok",false); put("error",e.message) }.toString() }; runOnUiThread { webView.evaluateJavascript("window[" + JSONObject.quote(cbName) + "] && window[" + JSONObject.quote(cbName) + "](" + r + ");", null) } }` : ''}
+        }
+        @JavascriptInterface fun startMediaDownload(url: String, formatSelector: String, title: String, cbName: String) {
+            ${cfg.enableBgService ? `DownloadForegroundService.startMediaDownload(this@MainActivity, url, formatSelector, title)` : ''}
+        }
+        @JavascriptInterface fun scanMediaWithAi(filePath: String, aMod: String, iMod: String, aF: String, vF: String, thr: Double, cbName: String) {
+            ${cfg.enableTflite ? `executor.execute { val r = AiContentScanner.scanMediaFile(this@MainActivity, filePath, aMod, iMod, aF, vF, thr); runOnUiThread { webView.evaluateJavascript("window[" + JSONObject.quote(cbName) + "] && window[" + JSONObject.quote(cbName) + "](" + r + ");", null) } }` : ''}
+        }
+    }
+}
+`;
+}
+
+async function generateAllProjectFiles(cfg, onProgress){
+  const p = onProgress || (()=>{});
+  p(8, uiLang==='ar'?'تحضير بنية مشروع Gradle v25...':'Preparing Gradle v25 project structure...');
+  const files = {};
+  const pkgPath = cfg.packageId.replace(/\./g, '/');
+
+  files['settings.gradle.kts'] = `pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url = uri("https://jitpack.io") } } }\nrootProject.name = "${cfg.slug}"\ninclude(":app")\n`;
+  files['build.gradle.kts'] = `plugins { id("com.android.application") version "8.4.2" apply false; id("org.jetbrains.kotlin.android") version "1.9.24" apply false }\n`;
+  files['gradle.properties'] = `org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n`;
+
+  const extraDeps = [];
+  if(cfg.enableBiometricLock) extraDeps.push(`    implementation("androidx.biometric:biometric:1.1.0")`);
+  if(cfg.enableMediaEngine){
+    extraDeps.push(`    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")`);
+    extraDeps.push(`    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")`);
+  }
+  if(cfg.enableTflite) extraDeps.push(`    implementation("org.tensorflow:tensorflow-lite:2.16.1")`);
+
+  files['app/build.gradle.kts'] = `plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+android {
+    namespace = "${cfg.packageId}"
+    compileSdk = 34
+    defaultConfig {
+        applicationId = "${cfg.packageId}"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = ${cfg.verCode}
+        versionName = "${cfg.verName}"
+    }
+    signingConfigs {
+        create("release") {
+            val ksFile = file("release.keystore")
+            if (ksFile.exists()) {
+                storeFile = ksFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "${cfg.ksStorePass}"
+                keyAlias = System.getenv("KEY_ALIAS") ?: "${cfg.ksKeyAlias}"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: "${cfg.ksKeyPass}"
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            val ksFile = file("release.keystore")
+            signingConfig = if (ksFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-ktx:1.9.1")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+${extraDeps.join('\n')}
+}
+`;
+  files['app/proguard-rules.pro'] = `-keepattributes JavascriptInterface\n-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }\n`;
+
+  const perms = [];
+  if(cfg.allowInternet){
+    perms.push(`    <uses-permission android:name="android.permission.INTERNET" />`);
+    perms.push(`    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />`);
+  }
+  if(cfg.webPerms){
+    perms.push(`    <uses-permission android:name="android.permission.CAMERA" />`);
+    perms.push(`    <uses-permission android:name="android.permission.RECORD_AUDIO" />`);
+    perms.push(`    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />`);
+    perms.push(`    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />`);
+  }
+  if(cfg.enableLocalNotifs || cfg.enableBgService || cfg.enablePersistentBg){
+    perms.push(`    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`);
+  }
+  if(cfg.enableLocalNotifs){
+    perms.push(`    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />`);
+  }
+  if(cfg.enablePersistentBg){
+    perms.push(`    <uses-permission android:name="android.permission.WAKE_LOCK" />`);
+    perms.push(`    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />`);
+  }
+  if(cfg.enableBgService || cfg.enablePersistentBg){
+    perms.push(`    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />`);
+    perms.push(`    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />`);
+  }
+  if(cfg.enableBiometricLock){
+    perms.push(`    <uses-permission android:name="android.permission.USE_BIOMETRIC" />`);
+  }
+
+  files['app/src/main/AndroidManifest.xml'] = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+${perms.join('\n')}
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        ${cfg.enableLocalNotifs ? `<receiver android:name=".NotificationAlarmReceiver" android:exported="false" />` : ''}
+        ${cfg.enablePersistentBg ? `<service android:name=".BackgroundExecutionService" android:exported="false" android:foregroundServiceType="dataSync" />` : ''}
+        ${cfg.enableBgService ? `<service android:name=".DownloadForegroundService" android:exported="false" android:foregroundServiceType="dataSync" />` : ''}
+    </application>
+</manifest>
+`;
+
+  files['app/src/main/res/values/strings.xml'] = `<resources><string name="app_name">${escXml(cfg.appName)}</string></resources>\n`;
+  files['app/src/main/res/values/colors.xml'] = `<resources><color name="launch_bg">${cfg.splashBgColor}</color></resources>\n`;
+  files['app/src/main/res/values/styles.xml'] = `<resources><style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowBackground">@color/launch_bg</item><item name="colorPrimary">${cfg.brandColor}</item><item name="colorPrimaryDark">${cfg.brandColor}</item><item name="colorAccent">${cfg.brandColor}</item></style></resources>\n`;
+
+  files[`app/src/main/java/${pkgPath}/MediaHelper.kt`] = genMediaHelperKt(cfg.packageId);
+  if(cfg.enableLocalNotifs){
+    const nf = genNotificationFiles(cfg.packageId);
+    files[`app/src/main/java/${pkgPath}/LocalNotificationHelper.kt`] = nf.helper;
+    files[`app/src/main/java/${pkgPath}/NotificationAlarmReceiver.kt`] = nf.receiver;
+  }
+  if(cfg.enablePersistentBg) files[`app/src/main/java/${pkgPath}/BackgroundExecutionService.kt`] = genBackgroundServiceKt(cfg.packageId, cfg);
+  if(cfg.enableMediaEngine) files[`app/src/main/java/${pkgPath}/MediaEngine.kt`] = genMediaEngineKt(cfg.packageId);
+  if(cfg.enableTflite) files[`app/src/main/java/${pkgPath}/AiContentScanner.kt`] = genAiScannerKt(cfg.packageId);
+  if(cfg.enableBgService) files[`app/src/main/java/${pkgPath}/DownloadForegroundService.kt`] = genFgServiceKt(cfg.packageId, cfg);
+  files[`app/src/main/java/${pkgPath}/MainActivity.kt`] = genMainActivityKt(cfg.packageId, cfg);
+
+  if(cfg.offlinePage) files['app/src/main/assets/offline.html'] = genOfflineHtml(cfg);
+  if(sourceLang==='zip' && zipAssets){
+    for(const z of zipAssets){
+      const target = z.path===zipEntryHtml ? 'app/src/main/assets/index.html' : 'app/src/main/assets/'+z.path;
+      files[target] = z.data;
+    }
+  }else{
+    files['app/src/main/assets/index.html'] = compileSourceToHtml(sourceLang, getCodeValue(), cfg.appName);
+  }
+  if(cfg.keystoreBase64 && cfg.buildFormat!=='debug'){
+    files['app/release.keystore'] = { base64: cfg.keystoreBase64 };
+  }
+
+  p(22, uiLang==='ar'?'توليد أيقونات أندرويد عالية الدقة...':'Rendering Android mipmap PNG icons...');
+  const svgSq = buildIconSvg(512, { round:false });
+  const svgRd = buildIconSvg(512, { round:true });
+  const densities = [['mdpi',48],['hdpi',72],['xhdpi',96],['xxhdpi',144],['xxxhdpi',192]];
+  for(const [d, px] of densities){
+    files[`app/src/main/res/mipmap-${d}/ic_launcher.png`] = await svgToPngBytes(svgSq, px);
+    files[`app/src/main/res/mipmap-${d}/ic_launcher_round.png`] = await svgToPngBytes(svgRd, px);
+  }
+
+  const gradTask = cfg.buildFormat==='release_aab' ? 'bundleRelease' : (cfg.buildFormat==='release_apk' ? 'assembleRelease' : 'assembleDebug');
+  const outPattern = cfg.buildFormat==='release_aab' ? 'app/build/outputs/bundle/release/*.aab' : (cfg.buildFormat==='release_apk' ? 'app/build/outputs/apk/release/*.apk' : 'app/build/outputs/apk/debug/*.apk');
+
+  files['.github/workflows/build-apk.yml'] = `name: Build Android App
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Generate Keystore if needed
+        if: \${{ !hashFiles('app/release.keystore') && '${cfg.buildFormat}' != 'debug' }}
+        run: |
+          keytool -genkeypair -v -keystore app/release.keystore -alias ${cfg.ksKeyAlias} -keyalg RSA -keysize 2048 -validity 10000 -storepass "${cfg.ksStorePass}" -keypass "${cfg.ksKeyPass}" -dname "CN=${cfg.slug}, OU=Studio, O=App, C=US"
+      - name: Build Android Artifact
+        run: gradle ${gradTask} --no-daemon --stacktrace
+      - name: Rename Artifact
+        run: |
+          mkdir -p dist
+          for f in ${outPattern}; do cp "$f" "dist/${cfg.slug}-v${cfg.verName}.${cfg.buildFormat==='release_aab'?'aab':'apk'}"; done
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${cfg.verName}-b${cfg.verCode}-${cfg.slug}
+          name: "${cfg.appName} (v${cfg.verName})"
+          body: |
+            \`\`\`json
+            ${JSON.stringify({appId:cfg.appId,appName:cfg.appName,packageId:cfg.packageId,versionName:cfg.verName,versionCode:cfg.verCode,themeColor:cfg.brandColor,iconSymbol:cfg.selectedSymbol,gradStyle:cfg.gradStyle,orientation:cfg.orientation,buildFormat:cfg.buildFormat})}
+            \`\`\`
+          files: dist/*
+`;
+  return files;
+}
+
+async function exportLocalGradleZip(){
+  if(!validateBeforeBuild(false)) return;
+  try{
+    const cfg = collectProjectConfig();
+    const files = await generateAllProjectFiles(cfg);
+    const zip = new JSZip();
+    for(const [path, val] of Object.entries(files)){
+      if(val && val.base64) zip.file(path, val.base64, {base64:true});
+      else zip.file(path, val);
+    }
+    const blob = await zip.generateAsync({type:'blob'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${cfg.slug}-android-project.zip`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    setMsg('buildStatus', `${I18N[uiLang].toastZipReady} (${cfg.slug}-android-project.zip)`, 'ok');
+    showToast(I18N[uiLang].toastZipReady);
+  }catch(e){ setMsg('buildStatus', e.message || 'Export failed', 'err'); }
+}
+
+function exportStandaloneHtml(){
+  const name = $('appName').value.trim() || 'App';
+  const html = compileSourceToHtml(sourceLang, getCodeValue(), name);
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = safeSlug(name)+'.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  showToast(I18N[uiLang].toastHtmlSaved);
+}
+
+/* GitHub Cloud Builder with Empty-Repo 404 Auto-Init + Atomic Git Trees Commit */
+function ghHeaders(tok){ return { 'Authorization':'token '+tok, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' }; }
+
+async function verifyAndSaveGithub(){
+  const u=$('ghUser').value.trim(), r=$('ghRepo').value.trim(), t=$('ghToken').value.trim();
+  if(!u || !r || !t){ validateBeforeBuild(true); return; }
+  setMsg('cloudStatus', uiLang==='ar'?'جاري فحص الاتصال وصلاحيات Token...':'Verifying repo and token scopes...', '');
+  try{
+    const res = await fetch(`https://api.github.com/repos/${u}/${r}`, {headers:ghHeaders(t)});
+    if(!res.ok) throw new Error('HTTP '+res.status+': Check username, repo or token');
+    const scopes = (res.headers.get('X-OAuth-Scopes')||'').toLowerCase();
+    if(scopes && (!scopes.includes('repo') || !scopes.includes('workflow'))){
+      setMsg('cloudStatus', I18N[uiLang].errTokenScopes, 'err'); return;
+    }
+    const data = await res.json();
+    localStorage.setItem(LS_GH, JSON.stringify({user:u, repo:r, token:t}));
+    setMsg('cloudStatus', (uiLang==='ar'?'تم التحقق بنجاح! الفرع الافتراضي: ':'Verified! Default branch: ')+(data.default_branch||'main'), 'ok');
+  }catch(e){ setMsg('cloudStatus', e.message, 'err'); }
+}
+
+async function ensureRepoInitialized(u, r, branch, t){
+  const check = await fetch(`https://api.github.com/repos/${u}/${r}/git/refs/heads/${branch}`, {headers:ghHeaders(t)});
+  if(check.ok) return await check.json();
+  if(check.status === 404){
+    const initRes = await fetch(`https://api.github.com/repos/${u}/${r}/contents/README.md`, {
+      method:'PUT', headers:ghHeaders(t),
+      body:JSON.stringify({ message:'chore: initialize repository for APK Studio Pro v25', content: btoa('# APK Studio Pro v25 Cloud Builder\n'), branch })
+    });
+    if(!initRes.ok) throw new Error('Failed initializing empty repo: HTTP '+initRes.status);
+    const refRes = await fetch(`https://api.github.com/repos/${u}/${r}/git/refs/heads/${branch}`, {headers:ghHeaders(t)});
+    if(!refRes.ok) throw new Error('Failed fetching initialized branch ref');
+    return await refRes.json();
+  }
+  throw new Error('GitHub ref check failed: HTTP '+check.status);
+}
+
+async function buildCloudApk(){
+  if(!validateBeforeBuild(true)) return;
+  const u=$('ghUser').value.trim(), r=$('ghRepo').value.trim(), t=$('ghToken').value.trim();
+  localStorage.setItem(LS_GH, JSON.stringify({user:u, repo:r, token:t}));
+  const btn = $('buildBtn'); btn.disabled = true;
+  $('progTrack').style.display='block'; $('progFill').style.width='8%';
+  $('apkResultArea').innerHTML = '';
+
+  try{
+    const cfg = collectProjectConfig();
+    const files = await generateAllProjectFiles(cfg, (pct, msg)=>{ $('progFill').style.width=pct+'%'; setMsg('buildStatus', msg, ''); });
+    $('progFill').style.width='42%';
+    setMsg('buildStatus', uiLang==='ar'?'فحص المستودع والتهيئة التلقائية إذا كان فارغاً...':'Checking repository & auto-initializing if empty...', '');
+    const repoRes = await fetch(`https://api.github.com/repos/${u}/${r}`, {headers:ghHeaders(t)});
+    if(!repoRes.ok) throw new Error('Repo access error HTTP '+repoRes.status);
+    const repoInfo = await repoRes.json();
+    const branch = repoInfo.default_branch || 'main';
+    const refData = await ensureRepoInitialized(u, r, branch, t);
+    const baseSha = refData.object.sha;
+
+    const treeItems = [];
+    const entries = Object.entries(files);
+    for(let i=0; i<entries.length; i++){
+      const [path, val] = entries[i];
+      let contentB64;
+      if(val && val.base64) contentB64 = val.base64;
+      else if(val instanceof Uint8Array) contentB64 = u8ToB64(val);
+      else contentB64 = btoa(unescape(encodeURIComponent(String(val))));
+      const blobRes = await fetch(`https://api.github.com/repos/${u}/${r}/git/blobs`, {
+        method:'POST', headers:ghHeaders(t), body:JSON.stringify({content:contentB64, encoding:'base64'})
+      });
+      if(!blobRes.ok) throw new Error(`Blob upload failed for ${path}`);
+      const blobJson = await blobRes.json();
+      treeItems.push({path, mode:'100644', type:'blob', sha:blobJson.sha});
+      $('progFill').style.width = (45 + Math.round((i/entries.length)*35))+'%';
+    }
+
+    setMsg('buildStatus', uiLang==='ar'?'إنشاء Commit واحد للمشروع بالكامل...':'Creating atomic single-commit tree...', '');
+    const treeRes = await fetch(`https://api.github.com/repos/${u}/${r}/git/trees`, {
+      method:'POST', headers:ghHeaders(t), body:JSON.stringify({base_tree:baseSha, tree:treeItems})
+    });
+    const treeJson = await treeRes.json();
+    const commitRes = await fetch(`https://api.github.com/repos/${u}/${r}/git/commits`, {
+      method:'POST', headers:ghHeaders(t), body:JSON.stringify({message:`build(${cfg.slug}): ${cfg.appName} v${cfg.verName}`, tree:treeJson.sha, parents:[baseSha]})
+    });
+    const commitJson = await commitRes.json();
+    await fetch(`https://api.github.com/repos/${u}/${r}/git/refs/heads/${branch}`, {
+      method:'PATCH', headers:ghHeaders(t), body:JSON.stringify({sha:commitJson.sha, force:false})
+    });
+
+    $('progFill').style.width='100%';
+    setMsg('buildStatus', (uiLang==='ar'?'تم إرسال البناء السحابي بنجاح! Commit: ':'Cloud build triggered! Commit: ')+commitJson.sha.slice(0,7), 'ok');
+    $('apkResultArea').innerHTML = `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <a class="btn btn-accent" style="flex:1;" href="https://github.com/${u}/${r}/actions" target="_blank" rel="noopener">GitHub Actions</a>
+      <a class="btn btn-ghost" style="flex:1;" href="https://github.com/${u}/${r}/releases" target="_blank" rel="noopener">GitHub Releases</a>
+    </div>`;
+  }catch(e){ setMsg('buildStatus', e.message || 'Cloud build error', 'err'); }
+  finally{ btn.disabled = false; }
+}
+
+async function fetchGithubApps(){
+  const u=$('ghUser').value.trim(), r=$('ghRepo').value.trim(), t=$('ghToken').value.trim();
+  const list = $('ghAppsList');
+  if(!u || !r || !t){ list.innerHTML = `<div style="font-size:13px;color:var(--muted);">${escHtml(I18N[uiLang].appsPlaceholder)}</div>`; return; }
+  list.innerHTML = '<div style="font-size:13px;color:var(--muted);">Loading...</div>';
+  try{
+    const res = await fetch(`https://api.github.com/repos/${u}/${r}/releases`, {headers:ghHeaders(t)});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const rels = await res.json();
+    if(!rels.length){ list.innerHTML = `<div style="font-size:13px;color:var(--muted);">No releases found yet.</div>`; return; }
+    list.innerHTML = rels.map(rel=>{
+      const mMatch = (rel.body||'').match(/```json\s*([\s\S]*?)```/);
+      let meta = {}; try{ if(mMatch) meta = JSON.parse(mMatch[1]); }catch(e){}
+      const apk = (rel.assets||[]).find(a=>a.name.endsWith('.apk') || a.name.endsWith('.aab'));
+      return `<div class="gh-app-card">
+        <div class="gh-app-top"><div><strong>${escHtml(rel.name||rel.tag_name)}</strong><div class="gh-app-meta"><span class="meta-tag">${escHtml(meta.packageId||rel.tag_name)}</span><span class="meta-tag">v${escHtml(meta.versionName||'1.0.0')}</span></div></div></div>
+        <div class="gh-app-acts">${apk?`<a class="btn btn-accent btn-sm" style="width:auto;" href="${apk.browser_download_url}" target="_blank" rel="noopener">Download ${escHtml(apk.name)}</a>`:''}<a class="btn btn-ghost btn-sm" href="${rel.html_url}" target="_blank" rel="noopener">Release</a></div>
+      </div>`;
+    }).join('');
+  }catch(e){ list.innerHTML = `<div class="msg-box err" style="display:block;">${escHtml(e.message)}</div>`; }
+}
+
+/* Auto-Save, Import/Export & Reset */
+function collectSavePayload(){
+  return {
+    appId:currentAppId, appName:$('appName').value, packageId:$('packageId').value,
+    verName:$('verName').value, verCode:$('verCode').value, orientation:orientationVal,
+    brandColor, splashBgColor:splashColor, selectedSymbol, gradStyle, uploadedIconDataUrl,
+    enableSplash:$('enableSplash').checked, splashShowLogo:$('splashShowLogo').checked,
+    enableLocalNotifs:$('enableLocalNotifs').checked, enablePersistentBg:$('enablePersistentBg').checked,
+    bgNotifTitle:$('bgNotifTitle').value, bgNotifText:$('bgNotifText').value,
+    enableBiometricLock:$('enableBiometricLock').checked, enableSmartCache:$('enableSmartCache').checked,
+    enablePullToRefresh:$('enablePullToRefresh').checked, enableOfflinePage:$('enableOfflinePage').checked,
+    enableWebPerms:$('enableWebPerms').checked, enableExternalLinks:$('enableExternalLinks').checked,
+    enableStatusBarColor:$('enableStatusBarColor').checked, enableFlagSecure:$('enableFlagSecure').checked,
+    fullScreen:$('fullScreen').checked, allowInternet:$('allowInternet').checked,
+    enableMediaEngine:$('enableMediaEngine').checked, enableBgService:$('enableBgService').checked, enableTflite:$('enableTflite').checked,
+    sourceLang, activeTemplateKey, sourceCode:getCodeValue(), buildFormat:buildFormatVal,
+    ksStorePass:$('ksStorePass').value, ksKeyAlias:$('ksKeyAlias').value, ksKeyPass:$('ksKeyPass').value
+  };
+}
+function scheduleSaveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{ localStorage.setItem(LS_STATE, JSON.stringify(collectSavePayload())); }catch(e){}
+    try{ localStorage.setItem(LS_GH, JSON.stringify({user:$('ghUser').value, repo:$('ghRepo').value, token:$('ghToken').value})); }catch(e){}
+  }, 180);
+}
+function restoreSavedState(){
+  try{
+    const ghRaw = localStorage.getItem(LS_GH) || localStorage.getItem('apk_studio_pro_gh_v24');
+    if(ghRaw){ const g=JSON.parse(ghRaw); $('ghUser').value=g.user||''; $('ghRepo').value=g.repo||''; $('ghToken').value=g.token||''; }
+    const raw = localStorage.getItem(LS_STATE) || localStorage.getItem('apk_studio_pro_state_v24');
+    if(!raw){ $('packageId').value = 'com.studio.a'+Date.now().toString().slice(-6); return; }
+    applyStateObject(JSON.parse(raw));
+  }catch(e){}
+}
+function resetProjectAll(){
+  localStorage.removeItem(LS_STATE);
+  currentAppId = 'app_' + Date.now();
+  $('appName').value = '';
+  $('packageId').value = 'com.studio.a'+Date.now().toString().slice(-6);
+  $('verName').value = '1.0.0'; $('verCode').value = '1';
+  uploadedIconDataUrl = null; zipAssets = null;
+  sourceLang = 'html'; activeTemplateKey = 'starter';
+  document.querySelectorAll('.lang-tile').forEach(el=>el.classList.toggle('active', el.dataset.lang==='html'));
+  $('demoWrap').style.display='none'; $('uploadWrap').style.display='block'; $('codeWrap').style.display='block';
+  setCodeValue(TEMPLATES.starter);
+  setBrandColor('#6366f1'); setSplashColor('#070b14');
+  $('enablePersistentBg').checked = false; $('bgNotifConfigBox').style.display='none';
+  $('enableBiometricLock').checked = false; $('enableSmartCache').checked = true; $('enableLocalNotifs').checked = true;
+  ['sourceCode','appName','packageId','ghUser','ghRepo','ghToken'].forEach(clearFieldError);
+  setMsg('buildStatus','',''); $('apkResultArea').innerHTML=''; $('progTrack').style.display='none';
+  updatePreview(true);
+  showToast(I18N[uiLang].toastReset);
+}
+
+/* Initialization & Pointer Handlers */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const savedTheme = localStorage.getItem(LS_THEME) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  applyTheme(savedTheme);
+  initCodeMirror();
+  restoreSavedState();
+  renderSwatches();
+  setBrandColor(brandColor);
+  setSplashColor(splashColor);
+  applyI18n();
+  updateIconUI();
+  updatePhoneChrome();
+  updatePreview(true);
+
+  const cpWrap = $('cpCanvasWrap');
+  cpWrap.addEventListener('pointerdown', ev=>{ cpDragging=true; cpWrap.setPointerCapture(ev.pointerId); updateCpFromPointer(ev); });
+  cpWrap.addEventListener('pointermove', ev=>{ if(cpDragging) updateCpFromPointer(ev); });
+  cpWrap.addEventListener('pointerup', ()=>{ cpDragging=false; });
+
+  $('importJsonFile').addEventListener('change', async ev=>{
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    try{
+      const data = JSON.parse(await f.text());
+      const stateObj = data.project ? data.project : data;
+      if(!stateObj || typeof stateObj !== 'object') throw new Error('bad');
+      applyStateObject(stateObj);
+      scheduleSaveState();
+      showToast(I18N[uiLang].toastJsonImported);
+    }catch(e){ showToast(I18N[uiLang].toastJsonBad); }
+    ev.target.value = '';
+  });
+
+  $('iconFile').addEventListener('change', async ev=>{
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    try{
+      uploadedIconDataUrl = await compressIconFileTo512Png(f);
+      updateIconUI(); scheduleSaveState();
+      showToast(uiLang==='ar'?'تم ضغط الأيقونة إلى 512×512 PNG':'Icon compressed to 512×512 PNG');
+    }catch(e){}
+  });
+  $('sourceFile').addEventListener('change', async ev=>{
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    if(f.name.toLowerCase().endsWith('.zip')){
+      const zip = await JSZip.loadAsync(await f.arrayBuffer());
+      const list = [];
+      for(const [p, o] of Object.entries(zip.files)){ if(!o.dir && !p.startsWith('__MACOSX/')) list.push({path:p.replace(/^\/+/,''), data:await o.async('uint8array')}); }
+      const entry = list.find(x=>x.path.toLowerCase()==='index.html') || list.find(x=>/\.html?$/i.test(x.path));
+      if(!entry){ setMsg('sourceStatus', I18N[uiLang].errZipMissing, 'err'); return; }
+      zipAssets = list; zipEntryHtml = entry.path;
+      selectLang('zip', document.querySelector('[data-lang="zip"]'));
+      setMsg('sourceStatus', `${f.name} (${list.length} files)`, 'ok');
+      updatePreview(true);
+    }else{
+      const txt = await f.text();
+      setCodeValue(txt); updatePreview(true); scheduleSaveState();
+      setMsg('sourceStatus', `${f.name} loaded`, 'ok');
+    }
+  });
+  $('keystoreFile').addEventListener('change', async ev=>{
+    const f = ev.target.files && ev.target.files[0]; if(!f) return;
+    $('keystoreBase64').value = u8ToB64(new Uint8Array(await f.arrayBuffer()));
+    showToast(f.name+' loaded');
+  });
+
+  ['appName','packageId','verName','verCode','bgNotifTitle','bgNotifText','ksStorePass','ksKeyAlias','ksKeyPass','ghUser','ghRepo','ghToken','keystoreBase64'].forEach(id=>{
+    const el = $(id); if(!el) return;
+    el.addEventListener('input', ()=>{ clearFieldError(id); if(id==='appName') updateIconUI(); scheduleSaveState(); });
+  });
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.addEventListener('change', scheduleSaveState));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+name: Build Android App
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Generate Keystore if needed
+        if: ${{ !hashFiles('app/release.keystore') && 'debug' != 'debug' }}
+        run: |
+          keytool -genkeypair -v -keystore app/release.keystore -alias releasekey -keyalg RSA -keysize 2048 -validity 10000 -storepass "apkstudio123" -keypass "apkstudio123" -dname "CN=a831595, OU=Studio, O=App, C=US"
+      - name: Build Android Artifact
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Rename Artifact
+        run: |
+          mkdir -p dist
+          for f in app/build/outputs/apk/debug/*.apk; do cp "$f" "dist/a831595-v1.0.0.apk"; done
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-b9-a831595
+          name: "APK Studio Pro (v1.0.0)"
+          body: |
+            ```json
+            {"appId":"app_1796220831433","appName":"APK Studio Pro","packageId":"com.studio.a831595","versionName":"1.0.0","versionCode":9,"themeColor":"#000000","iconSymbol":"code","gradStyle":"mesh","orientation":"sensor","buildFormat":"debug"}
+            ```
+          files: dist/*
